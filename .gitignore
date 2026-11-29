@@ -5,6 +5,8 @@ data/*.log
 data/*.bak-*
 data/linkmap-baseline-*.json
 .hermes-patches/
+.hermes-patches-qa/
+journal/
 data/*.err
 data/metrics-report-*.md
 scripts/__pycache__/
