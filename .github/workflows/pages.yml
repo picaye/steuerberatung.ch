@@ -63,6 +63,12 @@ jobs:
         # tripwire: 2/2 form counts, no lead-form nesting, app.js wired.
         # stdlib-only, no pip.
         run: python3 scripts/test_calc_dom.py
+      - name: Gate — agent-artifact gitignore rules (t_8965e490)
+        # .hermes-patches-qa/ + journal/ slipped past the older .hermes-patches/
+        # rule (fixed by 719f36c0). Agents run ad-hoc `git add -A` in this
+        # checkout, so a missing rule deploys agent scaffolding to the live
+        # Pages site. stdlib-only, no pip.
+        run: python3 scripts/test_gitignore_artifacts.py
       - name: Gate — publish-calendar planner + PIN_SLIPPED watchdog guards (t_2da26364, t_651281a3)
         # The 2026-10-26 Monday-cron defect: fridays() anchored at the
         # hardcoded GRID_START re-pinned cards into a past slot and the

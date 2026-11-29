@@ -20,3 +20,7 @@ jobs:
         run: python3 scripts/validate_queue.py
       - name: Guard calculator CTA form nesting (t_31134495)
         run: python3 scripts/test_calc_dom.py
+      - name: Guard agent-artifact gitignore rules (t_8965e490)
+        # .hermes-patches-qa/ + journal/ slipped past the older .hermes-patches/
+        # rule; blanket `git add -A` then ships agent scaffolding to the site.
+        run: python3 scripts/test_gitignore_artifacts.py
