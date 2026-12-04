@@ -9,13 +9,18 @@ t_c5c5d088 tree staging a revert): many agents run ad-hoc `git add -A` in this
 checkout, so a missing rule means a stray blanket commit deploys agent scaffolding
 to the live Pages site.
 
+Also guards the QA 2026-12-04 class (journal note 1, no filing): cron runtime
+state under data/cron_state/ (content_research.json) is written into the tree
+between commits — one `git add -A` sweep would commit it. Same defect shape as
+the scaffolding rules above, so it rides the same guard.
+
 Checks (task t_8965e490 acceptance class):
-  G1  .gitignore contains all three exact directory rules —
-      .hermes-patches/, .hermes-patches-qa/, journal/
+  G1  .gitignore contains all four exact directory rules —
+      .hermes-patches/, .hermes-patches-qa/, journal/, data/cron_state/
   G2  `git check-ignore -v` resolves each path to a rule sourced from the repo
       .gitignore (trailing-slash paths so the assertion also holds in CI
       checkouts where the directories do not exist on disk)
-  G3  no tracked files exist under any of the three prefixes (the rules must
+  G3  no tracked files exist under any of the four prefixes (the rules must
       stay the only mechanism keeping these out of the tree — a tracked file
       under a pattern would silently defeat it via `git add -f` history)
   G4  negative self-test: the synthetic .gitignore missing one sibling rule
@@ -37,8 +42,9 @@ import os
 import subprocess
 import sys
 
-# Directory rules that must exist verbatim in .gitignore (t_0117ae03 + t_8965e490).
-REQUIRED_RULES = [".hermes-patches/", ".hermes-patches-qa/", "journal/"]
+# Directory rules that must exist verbatim in .gitignore (t_0117ae03 +
+# t_8965e490 + QA 2026-12-04 data/cron_state runtime state).
+REQUIRED_RULES = [".hermes-patches/", ".hermes-patches-qa/", "journal/", "data/cron_state/"]
 
 
 def missing_rules(gitignore_text):
@@ -61,17 +67,17 @@ def main():
         if not ok:
             failed += 1
 
-    # G1 — .gitignore carries all three exact rules
+    # G1 — .gitignore carries all four exact rules
     gi_path = os.path.join(root, ".gitignore")
     try:
         with open(gi_path, encoding="utf-8") as fh:
             gi_text = fh.read()
     except OSError as exc:
-        report(False, "G1 .gitignore has all 3 agent-artifact rules", f"cannot read {gi_path}: {exc}")
-        print("1 guards run, 1 failed")
+        report(False, "G1 .gitignore has all 4 artifact rules", f"cannot read {gi_path}: {exc}")
+        print("4 guards run, 1 failed")
         return 1
     missing = missing_rules(gi_text)
-    report(not missing, "G1 .gitignore has all 3 agent-artifact rules",
+    report(not missing, "G1 .gitignore has all 4 artifact rules",
            "missing exact rules: " + ", ".join(missing))
 
     # G2 — git check-ignore resolves each path to a repo .gitignore rule
@@ -89,7 +95,7 @@ def main():
             src = out.split(":", 1)[0]
             if os.path.basename(src) != ".gitignore":
                 g2_problems.append(f"{rule}: matched by {src!r}, not repo .gitignore: {out}")
-    report(not g2_problems, "G2 git check-ignore matches all 3 paths via .gitignore",
+    report(not g2_problems, "G2 git check-ignore matches all 4 paths via .gitignore",
            "\n     ".join(g2_problems))
 
     # G3 — nothing tracked under any of the prefixes
@@ -98,14 +104,14 @@ def main():
         capture_output=True, text=True,
     )
     if proc.returncode != 0:
-        report(False, "G3 no tracked files under the 3 prefixes", f"git ls-files rc={proc.returncode}")
+        report(False, "G3 no tracked files under the 4 prefixes", f"git ls-files rc={proc.returncode}")
     else:
         tracked_bad = [
             f for f in proc.stdout.splitlines()
             for rule in REQUIRED_RULES
             if f == rule.rstrip("/") or f.startswith(rule)
         ]
-        report(not tracked_bad, "G3 no tracked files under the 3 prefixes",
+        report(not tracked_bad, "G3 no tracked files under the 4 prefixes",
                "tracked: " + ", ".join(tracked_bad[:10]))
 
     # G4 — negative self-test: the pre-719f36c0 .gitignore (missing the sibling

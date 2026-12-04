@@ -8,6 +8,7 @@ data/linkmap-baseline-*.json
 .hermes-patches-qa/
 journal/
 data/*.err
+data/cron_state/
 data/metrics-report-*.md
 scripts/__pycache__/
 __pycache__/
