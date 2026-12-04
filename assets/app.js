@@ -391,11 +391,11 @@
     }
 
     function renderFallback(f) {
-      // Offline estimate: tested local engine, canton of the typed location.
+      // Offline estimate: calcSimple taxes the entered taxable income directly (parity with the live ESTV proxy); gross=f.taxable only feeds the effective-rate denominator.
       var canton = (sel && sel.canton) || guessCanton(locInput ? locInput.value : "");
       var r = window.TaxEngine.estimate({
-        gross: f.taxable, canton: canton, married: f.married,
-        children: f.ages.length, hasPension: true, deductions: 0
+        taxable: f.taxable, gross: f.taxable, canton: canton, married: f.married,
+        children: f.ages.length, fortune: f.fortune
       });
       var out = document.getElementById("calc-result");
       out.innerHTML =
