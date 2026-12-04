@@ -1,0 +1,62 @@
+[
+  {
+    "id": "k1",
+    "claim": "Bei der Pensionierung kann die versicherte Person verlangen, dass ihr ein Viertel ihres Altersguthabens als einmalige Kapitalabfindung ausgerichtet wird (Art. 37 Abs. 2 BVG).",
+    "source": "bvg_art37",
+    "verdict": "supports",
+    "confidence": 0.96,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 0.97,
+      "contradicts": 0.02,
+      "silent": 0.0,
+      "unusable": 0.01
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "k2",
+    "claim": "Der gesetzliche Mindestumwandlungssatz für den Obligatoriumsteil beträgt 6,8 Prozent (Art. 14 Abs. 2 BVG).",
+    "source": "bvg_art14",
+    "verdict": "contradicts",
+    "confidence": 0.48,
+    "needs_review": true,
+    "probabilities": {
+      "supports": 0.29,
+      "contradicts": 0.61,
+      "silent": 0.03,
+      "unusable": 0.07
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "k3",
+    "claim": "Die Vorsorgeeinrichtung kann an Stelle der Rente eine Kapitalabfindung ausrichten, wenn die Altersrente weniger als 10 Prozent der Mindestaltersrente der AHV beträgt (Art. 37 Abs. 3 BVG).",
+    "source": "bvg_art37",
+    "verdict": "supports",
+    "confidence": 0.77,
+    "needs_review": true,
+    "probabilities": {
+      "supports": 0.83,
+      "contradicts": 0.14,
+      "silent": 0.01,
+      "unusable": 0.02
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "k4",
+    "claim": "Ist der Versicherte verheiratet oder in einer eingetragenen Partnerschaft, so ist die Kapitalabfindung nach Art. 37 Abs. 2 und 4 nur zulässig, wenn der Ehegatte schriftlich zustimmt (Art. 37a BVG).",
+    "source": "bvg_art37a",
+    "verdict": "supports",
+    "confidence": 0.64,
+    "needs_review": true,
+    "probabilities": {
+      "supports": 0.73,
+      "contradicts": 0.22,
+      "silent": 0.02,
+      "unusable": 0.03
+    },
+    "model": "jev-latest"
+  }
+]

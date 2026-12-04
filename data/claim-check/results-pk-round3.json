@@ -1,0 +1,107 @@
+[
+  {
+    "id": "r6",
+    "claim": "Die Altersrente aus der beruflichen Vorsorge (2. Säule) ist zu 100 % als Einkommen steuerbar (Art. 22 Abs. 1 DBG).",
+    "source": "zh_bvg",
+    "verdict": "supports",
+    "confidence": 0.47,
+    "needs_review": true,
+    "probabilities": {
+      "supports": 0.6,
+      "contradicts": 0.38,
+      "silent": 0.0,
+      "unusable": 0.02
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "r7",
+    "claim": "Kapitalleistungen aus Vorsorge werden gesondert besteuert und unterliegen stets einer vollen Jahressteuer für das Kalenderjahr, in dem sie zugeflossen sind.",
+    "source": "tg_stp39",
+    "verdict": "supports",
+    "confidence": 0.97,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 0.98,
+      "contradicts": 0.02,
+      "silent": 0.0,
+      "unusable": 0.0
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "r8",
+    "claim": "Die direkte Bundessteuer auf Kapitalleistungen aus Vorsorge beträgt ein Fünftel der ordentlichen Tarife; die Sozialabzüge nach Artikel 35 DBG und der Elterntarif nach Artikel 36 Absatz 2bis DBG werden nicht gewährt.",
+    "source": "tg_stp39",
+    "verdict": "supports",
+    "confidence": 0.99,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 0.99,
+      "contradicts": 0.01,
+      "silent": 0.0,
+      "unusable": 0.0
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "r9",
+    "claim": "Mehrere Kapitalleistungen aus Vorsorge im gleichen Jahr werden grundsätzlich zusammengerechnet, auch bei gemeinsam steuerpflichtigen Personen.",
+    "source": "tg_stp39",
+    "verdict": "supports",
+    "confidence": 1.0,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "silent": 0.0,
+      "unusable": 0.0
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "r10",
+    "claim": "Im Entlastungspaket 27 war eine höhere Besteuerung von Kapitalbezügen aus der 2. und 3. Säule vorgesehen; der Ständerat lehnte die Massnahme in der Wintersession 2025 ab, der Nationalrat bestätigte im März 2026 die Streichung. Die Besteuerung von Kapitalleistungen bleibt unverändert.",
+    "source": "ep27",
+    "verdict": "supports",
+    "confidence": 0.95,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 0.96,
+      "contradicts": 0.02,
+      "silent": 0.01,
+      "unusable": 0.01
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "r11",
+    "claim": "Die Altersrente aus der Pensionskasse ist nur zu 40 Prozent als Einkommen steuerbar.",
+    "source": "zh_bvg",
+    "verdict": "contradicts",
+    "confidence": 0.96,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 0.0,
+      "contradicts": 0.97,
+      "silent": 0.01,
+      "unusable": 0.02
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "r12",
+    "claim": "Kapitalleistungen aus der Vorsorge werden mit dem übrigen Einkommen vereinigt und zum vollen ordentlichen Tarif besteuert.",
+    "source": "tg_stp39",
+    "verdict": "contradicts",
+    "confidence": 0.93,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 0.02,
+      "contradicts": 0.95,
+      "silent": 0.03,
+      "unusable": 0.0
+    },
+    "model": "jev-latest"
+  }
+]

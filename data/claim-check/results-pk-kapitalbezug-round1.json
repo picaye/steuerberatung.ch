@@ -1,0 +1,77 @@
+[
+  {
+    "id": "r1",
+    "claim": "Kapitalleistungen nach Artikel 22 DBG werden gesondert besteuert und unterliegen stets einer vollen Jahressteuer.",
+    "source": "dbg_art38",
+    "verdict": "supports",
+    "confidence": 0.84,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 0.88,
+      "contradicts": 0.12,
+      "silent": 0.0,
+      "unusable": 0.0
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "r2",
+    "claim": "Die Steuer auf Kapitalleistungen aus Vorsorge wird zu einem Fünftel der Tarife nach Artikel 36 Absätze 1, 2 und 2bis erster Satz berechnet.",
+    "source": "dbg_art38",
+    "verdict": "supports",
+    "confidence": 0.99,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 0.99,
+      "contradicts": 0.01,
+      "silent": 0.0,
+      "unusable": 0.0
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "r3",
+    "claim": "Alle Einkünfte aus Einrichtungen der beruflichen Vorsorge unterliegen der Einkommensteuer; als solche gelten insbesondere Leistungen aus Vorsorgekassen, aus Spar- und Gruppenversicherungen sowie aus Freizügigkeitspolicen.",
+    "source": "dbg_art22",
+    "verdict": "supports",
+    "confidence": 0.32,
+    "needs_review": true,
+    "probabilities": {
+      "supports": 0.49,
+      "contradicts": 0.48,
+      "silent": 0.02,
+      "unusable": 0.01
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "r4",
+    "claim": "Leibrenten sowie Einkünfte aus Verpfründung sind zu 40 Prozent steuerbar.",
+    "source": "dbg_art22",
+    "verdict": "supports",
+    "confidence": 1.0,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "silent": 0.0,
+      "unusable": 0.0
+    },
+    "model": "jev-latest"
+  },
+  {
+    "id": "r5",
+    "claim": "Kapitalleistungen nach Artikel 38 DBG werden zu drei Fünfteln der Tarife berechnet.",
+    "source": "dbg_art38",
+    "verdict": "contradicts",
+    "confidence": 1.0,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 0.0,
+      "contradicts": 1.0,
+      "silent": 0.0,
+      "unusable": 0.0
+    },
+    "model": "jev-latest"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "r6b",
+    "claim": "Die Altersrente aus der beruflichen Vorsorge ist zu 100 % als Einkommen steuerbar (Art. 22 Abs. 1 DBG), mit Vorbehalt der Übergangsregelung von Art. 204 DBG (steuerbar zu 60/80 %) für sehr alte Rentenfälle.",
+    "source": "zh_bvg",
+    "verdict": "supports",
+    "confidence": 0.96,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 0.97,
+      "contradicts": 0.02,
+      "silent": 0.0,
+      "unusable": 0.01
+    },
+    "model": "jev-latest"
+  }
+]

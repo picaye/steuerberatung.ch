@@ -1,0 +1,17 @@
+[
+  {
+    "id": "r3c",
+    "claim": "Einkünfte aus der Alters-, Hinterlassenen- und Invalidenversicherung, aus Einrichtungen der beruflichen Vorsorge und aus anerkannten Formen der gebundenen Selbstvorsorge sind steuerbar, mit Einschluss der Kapitalabfindungen.",
+    "source": "dbg_art22",
+    "verdict": "supports",
+    "confidence": 0.99,
+    "needs_review": false,
+    "probabilities": {
+      "supports": 0.99,
+      "contradicts": 0.01,
+      "silent": 0.0,
+      "unusable": 0.0
+    },
+    "model": "jev-latest"
+  }
+]

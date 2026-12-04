@@ -1,0 +1,17 @@
+[
+ {
+  "id": "k2b",
+  "claim": "Der Mindestumwandlungssatz beträgt 6,8 Prozent für das Referenzalter 65 von Frau und Mann (Art. 14 Abs. 2 BVG).",
+  "source": "bvg_art14"
+ },
+ {
+  "id": "k3b",
+  "claim": "Die Vorsorgeeinrichtung kann an Stelle der Rente eine Kapitalabfindung ausrichten, wenn die Alters- oder Invalidenrente weniger als 10 Prozent der Mindestaltersrente der AHV beträgt (Art. 37 Abs. 3 BVG).",
+  "source": "bvg_art37"
+ },
+ {
+  "id": "k4b",
+  "claim": "Ist der Versicherte verheiratet oder in einer eingetragenen Partnerschaft, ist die Auszahlung der Kapitalabfindung nach Art. 37 Abs. 2 und 4 nur zulässig, wenn der Ehegatte schriftlich zustimmt (Art. 37a BVG).",
+  "source": "bvg_art37a"
+ }
+]
