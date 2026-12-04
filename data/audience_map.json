@@ -97,6 +97,10 @@
   "mwst-100k-pflicht-schweiz": [
     "firma"
   ],
+  "mwst-abmeldung-unter-100000-jahresende": [
+    "solo",
+    "firma"
+  ],
   "mwst-abrechnung-fristen": [
     "firma"
   ],
@@ -137,6 +141,10 @@
     "solo",
     "verheiratet"
   ],
+  "saeule-3a-jahresende-einzahlung-2026": [
+    "solo",
+    "verheiratet"
+  ],
   "saeule-3a-nachzahlen": [
     "solo",
     "verheiratet"
@@ -173,10 +181,6 @@
   "verrechnungssteuer-schweiz-35-prozent": [
     "solo",
     "verheiratet",
-    "firma"
-  ],
-  "mwst-abmeldung-unter-100000-jahresende": [
-    "solo",
     "firma"
   ]
 }
