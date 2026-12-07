@@ -55,7 +55,8 @@ CANTONS = [
 
 UI = {
 "de": dict(foot='* Quelle der Steuerfüsse: <a href="{eu}" rel="noopener">ESTV – Steuersatz und Steuerfuss (PDF, Stand 1.1.2026)</a>. Effektive Belastung: Ehepaar ohne Kinder, steuerbares Einkommen CHF 85’000, mittlerer Gemeindesteuerfuss, berechnet mit dem eigenen Steuerrechner (Durchschnittswerte; Ihre Gemeinde weicht ab). Konkret rechnet der <a href="../rechner.html">Steuerrechner</a>.', src_estv_url="https://www.estv2.admin.ch/stp/ds/e-steuersatz-steuerfuss-de.pdf", src_tax="Kantonales Steueramt", src_etax="Offizielles Online-Tool", src_estv="ESTV: Steuersätze und Steuerfüsse", src_sthg="StHG (Bundesgesetz)", src_note="Amtliche Quellen; Stand der Steuerfüsse: ESTV-Erhebung per 1.1.2026.", ttl="Steuererklärung Kanton {n} {y}", ttl2="Steuererklärung {n} {y}",
- dsc="Steuererklärung {n} {y}: Abgabefrist, durchschnittlicher Steuerfuss, offizielles Online-Tool ({sw}) und kantonale Besonderheiten für Privatpersonen und Selbstständige.",
+ dsc="Steuererklärung {n} {y}: Frist, Steuerfuss, offizielles Online-Tool ({sw}) und kantonale Besonderheiten.",
+ dsc2="Steuererklärung {n} {y}: Frist, Steuerfuss und offizielles Tool ({sw}).",
  h1="Kanton {n}", sub="Steuererklärung {y}: Fristen, Steuerfuss, offizielles Tool und Besonderheiten – kurz und amtlich belegt.",
  frist="Abgabefrist Steuerperiode {y}", fuss="Durchschnittlicher Steuerfuss (natürliche Personen)",
  tool="Online-Steuererklärung", amt="Kantonales Steueramt", spec="Besonderheiten",
@@ -63,7 +64,8 @@ UI = {
  cmp_col1="Kanton", cmp_col2="Steuerfuss Hauptort", cmp_col3="Effektive Belastung*", back="Alle Kantone", cta="Steuererklärung im Kanton {n}Professionell machen lassen? Geprüfte Fachperson im Kanton {n} finden",
  more_h="Ratgeber-Artikel", ld_type="Steuererklärung {n}"),
 "en": dict(foot='* Multiplier source: <a href="{eu}" rel="noopener">ESTV federal tax administration survey (PDF, as of 1.1.2026)</a>. Effective burden: married couple without children, taxable income CHF 85,000, average communal multiplier, computed with our own tax calculator (averages; your municipality may differ). Try our <a href="../rechner.html">tax calculator</a>.', src_estv_url="https://www.estv.admin.ch/en", src_tax="Cantonal tax administration", src_etax="Official online filing tool", src_estv="FTD: tax rates and multipliers", src_sthg="Tax Harmonisation Act (THA)", src_note="Official sources; multiplier data: FTD survey as of 1 Jan 2026.", ttl="Canton of {n} taxes {y}: deadline & e-filing", ttl2="Canton {n} {y}: taxes & e-filing", ttl3="{n} taxes {y}",
- dsc="Tax return {n} {y}: filing deadline, average tax multiplier, official online tool ({sw}) and canton-specific facts for individuals and the self-employed.",
+ dsc="Tax return {n} {y}: deadline, tax multiplier, official online tool ({sw}) and canton-specific facts.",
+ dsc2="Tax return {n} {y}: deadline, multiplier and official tool ({sw}).",
  h1="Canton of {n}", sub="Tax return {y}: deadlines, tax multiplier, official tool and cantonal specifics – concise and sourced to official pages.",
  frist="Deadline tax period {y}", fuss="Average tax multiplier (natural persons)",
  tool="Online tax return", amt="Cantonal tax administration", spec="Cantonal specifics",
@@ -71,7 +73,8 @@ UI = {
  cmp_col1="Canton", cmp_col2="Multiplier (capital)", cmp_col3="Effective burden*", back="All cantons", cta="Have your {n} tax return done professionally? Find a vetted specialist in {n}",
  more_h="Related guides", ld_type="Tax return {n}"),
 "fr": dict(foot='* Source des multiplicateurs : <a href="{eu}" rel="noopener">enquête AFC – taux et multiplicateurs (PDF, au 1.1.2026)</a>. Charge effective : couple marié sans enfants, revenu imposable CHF 85’000, multiplicateur communal moyen, calculé avec notre calculateur (moyennes ; votre commune peut varier). Concrètement : le <a href="../rechner.html">calculateur d’impôts</a>.', src_estv_url="https://www.estv2.admin.ch/stp/ds/e-steuersatz-steuerfuss-fr.pdf", src_tax="Administration fiscale cantonale", src_etax="Outil officiel de déclaration en ligne", src_estv="AFC : taux et multiplicateurs d’impôt", src_sthg="Loi sur l’harmonisation fiscale (LHID)", src_note="Sources officielles ; multiplicateurs : enquête de l’AFC au 1.1.2026.", ttl="Impôts canton {frn} {y} : délai et e-déclaration", ttl2="Impôts {frn} {y} : délai et e-déclaration", ttl3="Impôts {frn} {y}",
- dsc="Déclaration d'impôts {n} {y}: délai de dépôt, multiplicateur d'impôt moyen, outil officiel en ligne ({sw}) et particularités cantonales pour personnes physiques et indépendants.",
+ dsc="Déclaration {n} {y}: délai, multiplicateur, outil officiel ({sw}) et particularités cantonales.",
+ dsc2="Impôts {n} {y} : délai, multiplicateur et outil officiel ({sw}).",
  h1="Canton {frn}", sub="Déclaration d'impôts {y}: délais, multiplicateur, outil officiel et particularités cantonales – concis et sourcé aux pages officielles.",
  frist="Délai période fiscale {y}", fuss="Multiplicateur moyen (personnes physiques)",
  tool="Déclaration en ligne", amt="Administration fiscale cantonale", spec="Particularités cantonales",
@@ -79,7 +82,8 @@ UI = {
  cmp_col1="Canton", cmp_col2="Multiplicateur (chef-lieu)", cmp_col3="Charge effective*", back="Tous les cantons", cta="Faire établir votre déclaration {n} par un spécialiste vérifié",
  more_h="Guides liés", ld_type="Déclaration d'impôts {n}"),
 "it": dict(foot='* Fonte dei moltiplicatori: <a href="{eu}" rel="noopener">rilevazione AFC (PDF, al 1.1.2026)</a>. Carico effettivo: coppia sposata senza figli, reddito imponibile CHF 85’000, moltiplicatore comunale medio, calcolato con il nostro calcolatore (medie; il suo comune può variare). In concreto: il <a href="../rechner.html">calcolatore d’imposte</a>.', src_estv_url="https://www.estv.admin.ch/it", src_tax="Amministrazione fiscale cantonale", src_etax="Strumento ufficiale di dichiarazione online", src_estv="AFC : aliquote e moltiplicatori", src_sthg="Legge sull’armonizzazione fiscale (LAFI)", src_note="Fonti ufficiali ; moltiplicatori : rilevazione AFC al 1.1.2026.", ttl="Imposte cantone {n} {y}: termine e dichiarazione online", ttl2="Imposte {n} {y}: termine e dichiarazione online", ttl3="Imposte {n} {y}",
- dsc="Dichiarazione d'imposte {n} {y}: termine di consegna, moltiplicatore medio, tool ufficiale online ({sw}) e particolarità cantonali per persone fisiche e indipendenti.",
+ dsc="Dichiarazione {n} {y}: termine, moltiplicatore, tool ufficiale ({sw}) e particolarità cantonali.",
+ dsc2="Imposte {n} {y}: termine, moltiplicatore e tool ufficiale ({sw}).",
  h1="Cantone {n}", sub="Dichiarazione d'imposte {y}: termini, moltiplicatore, tool ufficiale e particolarità cantonali – conciso e con fonti ufficiali.",
  frist="Termine periodo fiscale {y}", fuss="Moltiplicatore medio (persone fisiche)",
  tool="Dichiarazione online", amt="Amministrazione cantonale delle imposte", spec="Particolarità cantonali",
@@ -120,6 +124,16 @@ def _ttl(u, n):
             if len(variant) + 20 <= 62:
                 return variant
     return variant
+
+def _dsc(u, n, y, sw):
+    # length-aware meta description: fall back to the compact variant when the
+    # long template busts the 158-char SERP limit (canton + e-tax tool names vary)
+    for key in ("dsc", "dsc2"):
+        if key in u:
+            v = u[key].format(n=n, y=y, sw=sw)
+            if len(v) <= 158:
+                return v
+    return u["dsc2"].format(n=n, y=y, sw=sw)
 
 def page(lang, code, slug, names, idx):
     r = by_canton.get(code)
@@ -173,27 +187,28 @@ def page(lang, code, slug, names, idx):
 
     more = "\n".join('<li><a href="%s%s">%s</a></li>' % (langup, s, t) for s, t in MORE[lang])
     cta_lbl = u["cta"].replace("{n}", n)
+    dsc_txt = _dsc(u, n, YEAR, sw_name)
     ld = json.dumps([
       {"@context":SITE and "https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":{"de":"Start","en":"Home","fr":"Accueil","it":"Home"}[lang],"item":SITE+("/" if lang=="de" else "/%s/"%lang)},
-        {"@type":"ListItem","position":2,"name":u["back"],"item":SITE+("/kanton/zh.html" if lang=="de" else "/%s/kanton/zh.html"%lang)},
+        {"@type":"ListItem","position":2,"name":u["back"],"item":SITE+("/kanton/zuerich.html" if lang=="de" else "/%s/kanton/zuerich.html"%lang)},
         {"@type":"ListItem","position":3,"name":n,"item":canon}]},
-      {"@context":"https://schema.org","@type":"WebPage","name":u["ld_type"].format(n=n),"description":u["dsc"].format(n=n,y=YEAR,sw=sw_name),"url":canon,"inLanguage":HL[lang]}], ensure_ascii=False)
+      {"@context":"https://schema.org","@type":"WebPage","name":u["ld_type"].format(n=n),"description":dsc_txt,"url":canon,"inLanguage":HL[lang]}], ensure_ascii=False)
     html = f"""<!DOCTYPE html>
 <html lang="{HTMLEN[lang]}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{_ttl(u, n)} | steuerberatung.ch</title>
-<meta name="description" content="{u['dsc'].format(n=n,y=YEAR,sw=sw_name)}">
+<meta name="description" content="{dsc_txt}">
 <link rel="icon" type="image/png" sizes="32x32" href="{up}assets/favicon-32.png">
 <link rel="canonical" href="{canon}">
 {alts}
 <meta property="og:title" content="{u['ttl'].format(n=n,y=YEAR,frn=_fr_canton(n))}">
-<meta property="og:description" content="{u['dsc'].format(n=n,y=YEAR,sw=sw_name)}">
+<meta property="og:description" content="{dsc_txt}">
 <meta property="og:type" content="article">
 <link rel="stylesheet" href="{up}assets/style.css">
-<link rel="stylesheet" href="{up}assets/extra.css?v=4">
+<link rel="stylesheet" href="{up}assets/extra.css?v=10">
 <link rel="stylesheet" href="{up}assets/redesign.css">
 <script type="application/ld+json">{ld}</script>
 </head>
