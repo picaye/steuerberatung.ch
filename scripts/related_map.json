@@ -166,7 +166,7 @@
   ],
   "quellensteuer-nov-zusatzabzuege.html": [
     "grenzgaenger-de-fr-it-steuern.html",
-    "expats-steuern-schweiz.html",
+    "steuererklaerung-fristen-2026-alle-kantone.html",
     "saeule-3a-nachzahlen.html"
   ],
   "kapitalsteuer-ag-gmbh.html": [
@@ -198,5 +198,55 @@
     "saeule-3a-bezug-staffeln.html",
     "teilliquidation-pensionskasse-auszahlung.html",
     "pensionskassen-einkauf-steuern-sparen.html"
+  ],
+  "ahv2030-reform-beitraege-fruehrente.html": [
+    "ahv-mindestbeitrag-selbststaendige.html",
+    "dividenden-ahv-pflicht-bge-9c-532-2025.html",
+    "ueberbrueckungsleistungen-ahv-fruehpensionierung.html"
+  ],
+  "fairness-initiative-ehepaare-2026.html": [
+    "individualbesteuerung-erklaert.html",
+    "steuern-sparen-tipps.html",
+    "steuer-checkliste-2026.html"
+  ],
+  "generalversammlung-2027-gewinn-dividende-steuer.html": [
+    "verrechnungssteuer-schweiz-35-prozent.html",
+    "dividenden-ahv-pflicht-bge-9c-532-2025.html",
+    "kapitalsteuer-ag-gmbh.html"
+  ],
+  "kassabuch-twint-aufzeichnung-pflicht-jahresende.html": [
+    "mwst-100k-pflicht-schweiz.html",
+    "mwst-agov-pflicht-oktober-2026.html",
+    "mwst-ausfuhr-0-prozent-nachweis.html"
+  ],
+  "lohnabrechnung-2027-ahv-iv-eo-neue-werte.html": [
+    "ahv-rentenerhoehung-2027-neue-betraege.html",
+    "minijobs-lohnschwelle-ahv-pflicht.html",
+    "ahv-mindestbeitrag-selbststaendige.html"
+  ],
+  "mwst-erhoehung-2027-ahv-armee.html": [
+    "13-ahv-rente-dezember-2026.html",
+    "mwst-100k-pflicht-schweiz.html",
+    "steuer-checkliste-2026.html"
+  ],
+  "saeule-3a-jahresende-einzahlung-2026.html": [
+    "steuererklaerung-fristen-2026-alle-kantone.html",
+    "saeule-3a-bezug-staffeln.html",
+    "3a-rechner.html"
+  ],
+  "steuererklaerung-fristen-2026-alle-kantone.html": [
+    "saeule-3a-jahresende-einzahlung-2026.html",
+    "quellensteuer-nov-zusatzabzuege.html",
+    "rechner.html"
+  ],
+  "stille-reserven-eigenkapitalaufbau-jahresende.html": [
+    "pensionskassen-einkauf-steuern-sparen.html",
+    "saeule-3a-nachzahlen.html",
+    "kapitalsteuer-ag-gmbh.html"
+  ],
+  "ubs-cs-migration-steuererklaerung-2026.html": [
+    "auslaendisches-depot-neobroker-steuererklaerung.html",
+    "verrechnungssteuer-rueckerstattungsfrist-ablauf.html",
+    "saeule-3a-nachzahlen.html"
   ]
 }

@@ -186,5 +186,11 @@
   "pensionskasse-kapital-oder-rente-steuern": [
     "solo",
     "verheiratet"
+  ],
+  "steuererklaerung-fristen-2026-alle-kantone": [
+    "solo",
+    "verheiratet",
+    "konkubinat",
+    "firma"
   ]
 }
