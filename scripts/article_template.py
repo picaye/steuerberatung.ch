@@ -258,7 +258,7 @@ def build(lang, slug, title, meta, sections, related=None, sources=None):
 <link rel="icon" type="image/png" sizes="32x32" href="{pre}assets/favicon-32.png">
 <link rel="apple-touch-icon" href="{pre}assets/logo-180.png">
 <link rel="stylesheet" href="{pre}assets/style.css">
-<link rel="stylesheet" href="{pre}assets/extra.css?v=10">
+<link rel="stylesheet" href="{pre}assets/extra.css?v=11">
 <link rel="stylesheet" href="{pre}assets/redesign.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(breadcrumb, ensure_ascii=False)}</script>

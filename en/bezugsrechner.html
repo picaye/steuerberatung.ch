@@ -16,7 +16,7 @@
 <meta property="og:description" content="What does withdrawing pillar 3a or pension capital cost? Estimate the separate tax and the saving from staggering.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="../assets/style.css?v=1">
-<link rel="stylesheet" href="../assets/extra.css?v=10">
+<link rel="stylesheet" href="../assets/extra.css?v=11">
 <link rel="stylesheet" href="../assets/redesign.css?v=1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Capital withdrawal calculator", "url": "https://steuerberatung.ch/en/bezugsrechner.html", "inLanguage": "en", "provider": {"@type": "Organization", "name": "steuerberatung.ch"}, "isAccessibleForFree": true}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://steuerberatung.ch/en/"}, {"@type": "ListItem", "position": 2, "name": "Capital withdrawal calculator", "item": "https://steuerberatung.ch/en/bezugsrechner.html"}]}</script>
@@ -60,7 +60,7 @@
 <form class="lead-cta-form" data-situation="Withdrawal calculator">
 <div class="lead-cta-fields"><input name="name" aria-label="Name" placeholder="Name *" autocomplete="name" required maxlength="200"><input name="email" type="email" aria-label="E-mail" placeholder="E-mail *" autocomplete="email" required maxlength="200"></div>
 <textarea name="message" rows="2" aria-label="Briefly, your situation (optional)" placeholder="Briefly, your situation (optional)" maxlength="2000"></textarea>
-<div class="lead-cta-row"><button type="submit" class="btn btn-primary">Request a no-obligation quote</button><a class="lead-cta-alt" href="kontakt.html">Or: contact form →</a></div>
+<div class="lead-cta-row"><button type="submit" class="btn btn-primary">Request a quote</button><a class="lead-cta-alt" href="kontakt.html">Or: contact form →</a></div>
 <p class="form-status" role="status" aria-live="polite"></p>
 </form>
 </div>
@@ -81,12 +81,12 @@
   <div class="container footer-bottom"><p>© 2026 steuerberatung.ch · Independent tax information &amp; partner mediation. steuerberatung.ch does not provide individual tax or legal advice. Advice is provided exclusively by the referred specialists.</p></div>
 </footer>
 <script>window.BR_I18N={"res_sep": "Separate tax (estimate)", "res_per": "per withdrawal", "res_tot": "Total with staggering", "res_one": "Comparison: single withdrawal", "res_save": "Saving from staggering", "err": "Please enter a valid amount.","cta_msg": "I used the lump-sum withdrawal calculator: {amount}, {n} withdrawals, canton {canton}. I would like the schedule checked."};</script>
-<script src="../assets/tax_engine_data.js?v=3"></script>
-<script src="../assets/tax_engine.js?v=3"></script>
-<script src="../assets/endpoint.js"></script>
-<script src="../assets/track.js"></script>
-<script src="../assets/app.js?v=4"></script>
-<script>(function(){
+<script defer src="../assets/tax_engine_data.js?v=3"></script>
+<script defer src="../assets/tax_engine.js?v=3"></script>
+<script defer src="../assets/endpoint.js"></script>
+<script defer src="../assets/track.js"></script>
+<script defer src="../assets/app.js?v=4"></script>
+<script>(function(){ function boot(){
   var form=document.getElementById('br-form'), out=document.getElementById('br-out');
   function fmt(n){return 'CHF '+Math.round(n).toLocaleString('de-CH');}
   function T(k){return (window.BR_I18N||{})[k]||k;}
@@ -117,6 +117,6 @@
     var cta=document.getElementById('br-cta');
     if(cta){cta.hidden=false;var m=cta.querySelector('[name=message]');if(m&&!m.value)m.value=T('cta_msg').replace('{amount}',fmt(amt)).replace('{n}',n).replace('{canton}',cant);}
   });
-})();</script>
+} if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", boot); } else { boot(); }  })();</script>
 </body>
 </html>

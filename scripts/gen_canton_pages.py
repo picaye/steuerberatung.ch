@@ -208,7 +208,7 @@ def page(lang, code, slug, names, idx):
 <meta property="og:description" content="{dsc_txt}">
 <meta property="og:type" content="article">
 <link rel="stylesheet" href="{up}assets/style.css">
-<link rel="stylesheet" href="{up}assets/extra.css?v=10">
+<link rel="stylesheet" href="{up}assets/extra.css?v=11">
 <link rel="stylesheet" href="{up}assets/redesign.css">
 <script type="application/ld+json">{ld}</script>
 </head>

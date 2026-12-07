@@ -16,7 +16,7 @@
 <meta property="og:description" content="Calculateur de déduction 3a : l'économie d'impôt réelle de votre versement selon les barèmes officiels de l'AFC.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="../assets/style.css?v=1">
-<link rel="stylesheet" href="../assets/extra.css?v=10">
+<link rel="stylesheet" href="../assets/extra.css?v=11">
 <link rel="stylesheet" href="../assets/redesign.css?v=1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculateur pilier 3a", "url": "https://steuerberatung.ch/fr/3a-rechner.html", "inLanguage": "fr-CH", "provider": {"@type": "Organization", "name": "steuerberatung.ch"}, "isAccessibleForFree": true}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://steuerberatung.ch/fr/"}, {"@type": "ListItem", "position": 2, "name": "Calculateur pilier 3a", "item": "https://steuerberatung.ch/fr/3a-rechner.html"}]}</script>
@@ -102,10 +102,10 @@
   </div>
 </footer>
 <script>window.A3_I18N={frmt:"CHF "};</script>
-<script src="../assets/locations.js?v=3"></script>
-<script src="../assets/endpoint.js"></script>
+<script defer src="../assets/locations.js?v=3"></script>
+<script defer src="../assets/endpoint.js"></script>
 <script>
-(function(){
+(function(){ function boot(){
   var form=document.getElementById('a3-form'), out=document.getElementById('a3-out');
   var locInput=document.getElementById('a3-loc'), list=document.getElementById('a3-loc-list');
   var sel=null;
@@ -147,7 +147,6 @@
         +'</div><p class="muted">'+T('note')+'</p>';
     }).catch(function(){out.innerHTML='<p class="a3-err">'+T('err')+'</p>';});
   });
-})();
-</script>
+} if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", boot); } else { boot(); }  })();</script>
 </body>
 </html>

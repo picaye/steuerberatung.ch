@@ -16,7 +16,7 @@
 <meta property="og:description" content="Quanto costa il prelievo dell'avere 3° pilastro o della cassa pensione? Imposta separata e scaglionamento pluriennale.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="../assets/style.css?v=1">
-<link rel="stylesheet" href="../assets/extra.css?v=10">
+<link rel="stylesheet" href="../assets/extra.css?v=11">
 <link rel="stylesheet" href="../assets/redesign.css?v=1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calcolatore prestazioni in capitale", "url": "https://steuerberatung.ch/it/bezugsrechner.html", "inLanguage": "it-CH", "provider": {"@type": "Organization", "name": "steuerberatung.ch"}, "isAccessibleForFree": true}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://steuerberatung.ch/it/"}, {"@type": "ListItem", "position": 2, "name": "Calcolatore prestazioni in capitale", "item": "https://steuerberatung.ch/it/bezugsrechner.html"}]}</script>
@@ -60,7 +60,7 @@
 <form class="lead-cta-form" data-situation="Calcolatore delle prestazioni in capitale">
 <div class="lead-cta-fields"><input name="name" aria-label="Nome" placeholder="Nome *" autocomplete="name" required maxlength="200"><input name="email" type="email" aria-label="E-mail" placeholder="E-mail *" autocomplete="email" required maxlength="200"></div>
 <textarea name="message" rows="2" aria-label="Descriva brevemente la sua situazione (facoltativo)" placeholder="Descriva brevemente la sua situazione (facoltativo)" maxlength="2000"></textarea>
-<div class="lead-cta-row"><button type="submit" class="btn btn-primary">Richieda un’offerta senza impegno</button><a class="lead-cta-alt" href="kontakt.html">Oppure: modulo di contatto →</a></div>
+<div class="lead-cta-row"><button type="submit" class="btn btn-primary">Richiedete un’offerta senza impegno</button><a class="lead-cta-alt" href="kontakt.html">Oppure: modulo di contatto →</a></div>
 <p class="form-status" role="status" aria-live="polite"></p>
 </form>
 </div>
@@ -81,12 +81,12 @@
   <div class="container footer-bottom"><p>© 2026 steuerberatung.ch · Informazione fiscale indipendente &amp; mediazione. steuerberatung.ch non fornisce consulenza fiscale o giuridica individuale. La consulenza è fornita esclusivamente dagli specialisti incaricati.</p></div>
 </footer>
 <script>window.BR_I18N={"res_sep": "Imposta separata (stima)", "res_per": "per prelievo", "res_tot": "Totale con scaglionamento", "res_one": "Confronto: un solo prelievo", "res_save": "Risparmio dallo scaglionamento", "err": "Inserite un importo valido.","cta_msg": "Ho usato il calcolatore delle prestazioni in capitale: {amount}, {n} prelievi, cantone {canton}. Desidero una verifica del piano."};</script>
-<script src="../assets/tax_engine_data.js?v=3"></script>
-<script src="../assets/tax_engine.js?v=3"></script>
-<script src="../assets/endpoint.js"></script>
-<script src="../assets/track.js"></script>
-<script src="../assets/app.js?v=4"></script>
-<script>(function(){
+<script defer src="../assets/tax_engine_data.js?v=3"></script>
+<script defer src="../assets/tax_engine.js?v=3"></script>
+<script defer src="../assets/endpoint.js"></script>
+<script defer src="../assets/track.js"></script>
+<script defer src="../assets/app.js?v=4"></script>
+<script>(function(){ function boot(){
   var form=document.getElementById('br-form'), out=document.getElementById('br-out');
   function fmt(n){return 'CHF '+Math.round(n).toLocaleString('de-CH');}
   function T(k){return (window.BR_I18N||{})[k]||k;}
@@ -117,6 +117,6 @@
     var cta=document.getElementById('br-cta');
     if(cta){cta.hidden=false;var m=cta.querySelector('[name=message]');if(m&&!m.value)m.value=T('cta_msg').replace('{amount}',fmt(amt)).replace('{n}',n).replace('{canton}',cant);}
   });
-})();</script>
+} if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", boot); } else { boot(); }  })();</script>
 </body>
 </html>

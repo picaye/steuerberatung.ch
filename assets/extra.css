@@ -199,3 +199,11 @@
 .lead-cta-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .lead-cta-alt{font-size:.85rem;color:var(--green,#2e7d4f);font-weight:600}
 @media (max-width:640px){.lead-cta-fields{grid-template-columns:1fr}}
+
+/* Canton link grid (t_deedd861): the 26 kanton pages were reachable only from the
+   homepages and one article; ratgeber.html now carries them as a compact grid. */
+.canton-links{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px}
+.canton-links li{margin:0}
+.canton-links a{display:block;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:.92rem;color:var(--ink,#1b2a22);background:#fff;text-decoration:none}
+.canton-links a:hover{border-color:var(--green,#2e7d4f);color:var(--green,#2e7d4f)}
+@media (max-width:640px){.canton-links{grid-template-columns:repeat(2,1fr);gap:6px 8px}.canton-links a{padding:9px 10px;font-size:.9rem}}
