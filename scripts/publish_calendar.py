@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""steuerberatung.ch publish calendar maintainer (Pino 2026-10-21).
+"""steuerberatung.ch publish calendar maintainer (Pino 2026-10-21, grid widened 2026-12-07).
 
-Friday-only weekly grid (one article per week). Guarantees:
+Tuesday + Friday grid (two articles per week). Guarantees:
 - no collisions (two cards never share a slot week),
 - deadline-sensitive cards never slip past their topical deadline,
 - same-cluster cards (mwst / 3a / ahv / bvg / steuererklaerung ...) never in
@@ -53,9 +53,14 @@ HORIZON_END = datetime.date(2028, 6, 30)  # nominal calendar horizon
 EXCLUDED = {(1, 1), (12, 23), (12, 25), (12, 30), (12, 31)}  # holiday blackout days
 
 def is_friday_slot(d):
-    """Grid predicate: a Friday outside blackout days. Shared with
-    validate_queue.py so CI and planner never drift apart."""
-    return d.weekday() == 4 and (d.month, d.day) not in EXCLUDED
+    """Grid predicate: a Tuesday or Friday outside blackout days. Shared with
+    validate_queue.py so CI and planner never drift apart.
+
+    Two slots per week since 2026-12-07 (Pino: "increase new article frequency
+    if something available") — the Friday-only grid was saturated to 2028-06-30
+    with 87+ pending cards, so the queue could not drain at one article per week.
+    """
+    return d.weekday() in (1, 4) and (d.month, d.day) not in EXCLUDED
 
 def fridays():
     d, out = GRID_START, []
@@ -110,8 +115,7 @@ def load():
 def plan(cards):
     slots = fridays()
     today = datetime.date.today()
-    art = [c for c in cards if c.get("status") == "pending" and c.get("type") in (None, "article")
-           and (c.get("hold_until") or c["slug"] in FIXED)]
+    art = [c for c in cards if c.get("status") == "pending" and c.get("type") in (None, "article")]
     for c in art:
         hu = datetime.date.fromisoformat(c.get("release_intent") or c["hold_until"]) if (c.get("release_intent") or c.get("hold_until")) else datetime.date(2026, 10, 23)
         c["_rel"] = max(datetime.date(2026, 10, 23), hu - datetime.timedelta(days=21))
