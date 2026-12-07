@@ -107,10 +107,10 @@ FOOT = {
 HL = {"de":"de-CH","en":"en","fr":"fr-CH","it":"it-CH"}
 HTMLEN = {"de":"de","en":"en","fr":"fr-CH","it":"it-CH"}
 MORE = {  # related articles per canton type: generic set (links exist in every lang dir)
- "de": [("steuer-checkliste-2026.html","Steuer-Checkliste 2026"),("erwerbsbedingter-umzug-kosten-abzug.html","Umzug wegen Job: Kosten abziehen"),("praemienverbilligung-2027-anmelden.html","Prämienverbilligung 2027 anmelden")],
- "en": [("steuer-checkliste-2026.html","Tax checklist 2026"),("erwerbsbedingter-umzug-kosten-abzug.html","Job-related moving costs"),("praemienverbilligung-2027-anmelden.html","Health insurance subsidy 2027")],
- "fr": [("steuer-checkliste-2026.html","Checklist déclaration 2026"),("erwerbsbedingter-umzug-kosten-abzug.html","Frais de déménagement liés au travail"),("praemienverbilligung-2027-anmelden.html","Réduction de primes 2027")],
- "it": [("steuer-checkliste-2026.html","Checklist dichiarazione 2026"),("erwerbsbedingter-umzug-kosten-abzug.html","Spese di trasloco per motivi di lavoro"),("praemienverbilligung-2027-anmelden.html","Riduzione dei premi 2027")],
+ "de": [("steuer-checkliste-2026.html","Steuer-Checkliste 2026"),("steuererklaerung-fristen-2026-alle-kantone.html","Fristen Steuererklärung 2026: alle 26 Kantone"),("praemienverbilligung-2027-anmelden.html","Prämienverbilligung 2027 anmelden")],
+ "en": [("steuer-checkliste-2026.html","Tax checklist 2026"),("steuererklaerung-fristen-2026-alle-kantone.html","Tax return 2026: filing deadlines, all 26 cantons"),("praemienverbilligung-2027-anmelden.html","Health insurance subsidy 2027")],
+ "fr": [("steuer-checkliste-2026.html","Checklist déclaration 2026"),("steuererklaerung-fristen-2026-alle-kantone.html","Déclaration 2026 : échéances de dépôt, les 26 cantons"),("praemienverbilligung-2027-anmelden.html","Réduction de primes 2027")],
+ "it": [("steuer-checkliste-2026.html","Checklist dichiarazione 2026"),("steuererklaerung-fristen-2026-alle-kantone.html","Dichiarazione 2026 : scadenze di deposito, i 26 cantoni"),("praemienverbilligung-2027-anmelden.html","Riduzione dei premi 2027")],
 }
 YEAR = "2026"
 
