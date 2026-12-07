@@ -16,3 +16,7 @@ __pycache__/
 .indexnow_key
 
 .local/
+
+# root-level index snapshots written by ad-hoc fetch/build steps (t_f0c43e8c):
+# the live pages are index.html + en/ fr/ it/ mirrors, never a root *_idx.html
+/*_idx.html
