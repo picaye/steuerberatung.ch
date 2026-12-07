@@ -10,7 +10,8 @@ Guards under test (scripts/publish_calendar.py):
       passed) is KEPT — idempotent re-runs produce an identical plan.
   P3  cards whose topical deadline has passed are left UNPLACED (de-pinned
       by --fix), never pinned to a slot past their deadline.
-  P4  fridays() invariants: strictly increasing, Friday-only, no blackout
+  P4  fridays() invariants: strictly increasing, grid-predicate-only
+      (Tue+Fri since 2026-12-07), no blackout
       days (EXCLUDED), within [GRID_START, HORIZON_END].
   P5  --fix --dry-run is read-only: exit 0 and no working-tree changes on a
       healthy queue (watchdog contract of the Monday cron wrapper).
@@ -154,7 +155,7 @@ def test_fridays_invariants(pc):
     assert fs and fs[0] >= pc.GRID_START and fs[-1] <= pc.HORIZON_END
     assert all(b > a for a, b in zip(fs, fs[1:])), "P4: grid not increasing"
     for d in fs:
-        assert d.weekday() == 4, f"P4: {d} is not a Friday"
+        assert pc.is_friday_slot(d), f"P4: {d} violates the grid predicate (Tue+Fri, no blackout)"
         assert (d.month, d.day) not in pc.EXCLUDED, f"P4: blackout day {d} in grid"
 
 
