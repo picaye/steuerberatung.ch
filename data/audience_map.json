@@ -36,6 +36,11 @@
     "verheiratet",
     "konkubinat"
   ],
+  "elektronischer-rechtsverkehr-steuerverwaltung-pflicht-2027": [
+    "solo",
+    "verheiratet",
+    "firma"
+  ],
   "erbschaftssteuer-schenkungssteuer-schweiz": [
     "solo",
     "verheiratet",
@@ -90,6 +95,10 @@
     "verheiratet",
     "konkubinat"
   ],
+  "lohnabrechnung-2027-ahv-iv-eo-neue-werte": [
+    "firma",
+    "solo"
+  ],
   "minijobs-lohnschwelle-ahv-pflicht": [
     "solo",
     "firma"
@@ -118,6 +127,10 @@
   "mwst-vorsteuer-eigenverbrauch-jahresende": [
     "firma",
     "solo"
+  ],
+  "pensionskasse-kapital-oder-rente-steuern": [
+    "solo",
+    "verheiratet"
   ],
   "pensionskassen-einkauf-steuern-sparen": [
     "solo",
@@ -155,6 +168,12 @@
     "konkubinat",
     "firma"
   ],
+  "steuererklaerung-fristen-2026-alle-kantone": [
+    "solo",
+    "verheiratet",
+    "konkubinat",
+    "firma"
+  ],
   "steuern-sparen-tipps": [
     "solo",
     "verheiratet",
@@ -179,21 +198,6 @@
     "verheiratet"
   ],
   "verrechnungssteuer-schweiz-35-prozent": [
-    "solo",
-    "verheiratet",
-    "firma"
-  ],
-  "pensionskasse-kapital-oder-rente-steuern": [
-    "solo",
-    "verheiratet"
-  ],
-  "steuererklaerung-fristen-2026-alle-kantone": [
-    "solo",
-    "verheiratet",
-    "konkubinat",
-    "firma"
-  ],
-  "elektronischer-rechtsverkehr-steuerverwaltung-pflicht-2027": [
     "solo",
     "verheiratet",
     "firma"
