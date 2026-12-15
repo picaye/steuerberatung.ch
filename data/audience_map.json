@@ -1,10 +1,10 @@
 {
+  "_comment": "Audience tags per article slug (shared across languages). Tags: solo, verheiratet, konkubinat, firma.",
   "13-ahv-rente-dezember-2026": [
     "solo",
     "verheiratet",
     "konkubinat"
   ],
-  "_comment": "Audience tags per article slug (shared across languages). Tags: solo, verheiratet, konkubinat, firma.",
   "ahv-beitragsluecken-pruefen-nachzahlen": [
     "solo",
     "verheiratet",
@@ -81,6 +81,10 @@
   "individualbesteuerung-erklaert": [
     "verheiratet",
     "konkubinat"
+  ],
+  "kapitalbezug-vorsorge-steuererhoehung-ep27-abgelehnt": [
+    "solo",
+    "verheiratet"
   ],
   "kapitalsteuer-ag-gmbh": [
     "firma"
