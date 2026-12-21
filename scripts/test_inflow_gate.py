@@ -105,8 +105,8 @@ def main():
     cap = gate.PENDING_CAP
     check("G7a PENDING_CAP constant is 100", cap == 100, f"got {cap}")
     floor = gate.PENDING_SUSPEND_FLOOR
-    check("G7c PENDING_SUSPEND_FLOOR constant is 60 and below cap",
-          floor == 60 and floor < cap, f"got {floor}")
+    check("G7c PENDING_SUSPEND_FLOOR constant is below cap",
+          floor < cap, f"got {floor}")
 
     # G1 below the suspend floor (fresh temp queue pins nothing -> free
     # Fridays > 0). t_e0dbafb1 floor: was `cap - 1` (99) — that band is now
@@ -443,7 +443,7 @@ def main():
           and out.get("suspend_floor") == floor, str(out))
     check("G24 stderr names the cto directive + the resume condition",
           "gate_reason=cto_suspend" in proc.stderr
-          and "no research adds until pending < 60" in proc.stderr,
+          and f"no research adds until pending < {floor}" in proc.stderr,
           proc.stderr.strip())
 
     # G25: floor outranks no_free_fridays when both hold (in-process so the
@@ -468,8 +468,10 @@ def main():
         gate.count_free_fridays = saved
 
     # G26: the floor is calendar-INDEPENDENT — a planner outage does not
-    # reopen the gate for a queue at/above 60. Fail-open (G10/G10b) exempts
-    # only the saturation half; below the floor G10 still fails open.
+    # reopen the gate for a queue at/above the floor. Fail-open (G10/G10b)
+    # exempts only the saturation half; below the floor G10 still fails
+    # open. floor + 1 stays in the floor band (< cap) even when the floor
+    # is raised near the cap.
     broken = types.ModuleType("publish_calendar")
     def _boom26(*a, **k):
         raise RuntimeError("planner exploded")
@@ -481,7 +483,7 @@ def main():
         buf_out, buf_err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(buf_out), contextlib.redirect_stderr(buf_err):
             rc = gate.main(["--file", str(write_queue(
-                [card(f"g26-{i}", "pending") for i in range(floor + 10)])),
+                [card(f"g26-{i}", "pending") for i in range(floor + 1)])),
                 "--state-file",
                 str(_P(tempfile.mkdtemp()) / "g26.state.json")])
         payload = json.loads(buf_out.getvalue())

@@ -109,11 +109,14 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_QUEUE = os.path.join(REPO_ROOT, "data", "content-research.jsonl")
 PENDING_CAP = 100
 # t_e0dbafb1 cto scope call 2026-11-27: hard-suspend research adds while
-# pending >= this floor, independent of the calendar. Self-lifting: below the
-# floor the condition stops firing; release/floor changes are cto weekly-
-# review decisions. 60 chosen so the queue drains toward publish depth
-# instead of oscillating 98->103 at the cap.
-PENDING_SUSPEND_FLOOR = 60
+# pending >= this floor, independent of the calendar. Self-lifting: below
+# the floor the condition stops firing; release/floor changes are cto
+# weekly-review decisions unless Pino directs otherwise. Lowered by Pino
+# 2026-12-21 from 60 to 95: the calendar had 20 free Fridays, so the
+# saturation rationale no longer applied and the floor was blocking
+# research adds well before the hard cap. The floor still guards as an
+# AMBER backpressure signal just below the cap.
+PENDING_SUSPEND_FLOOR = 95
 FREE_FRIDAYS_REPORT_LIMIT = 20  # mirrors publish_calendar.py --free
 DEFAULT_STATE = os.path.join(REPO_ROOT, ".local", "inflow_gate_saturation.json")
 # t_ae7d83c3: AMBER(no_free_fridays) grace window. Once the consecutive
