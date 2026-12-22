@@ -205,5 +205,10 @@
     "solo",
     "verheiratet",
     "firma"
+  ],
+  "quellensteuer-nachtraegliche-veranlagung": [
+    "solo",
+    "verheiratet",
+    "konkubinat"
   ]
 }
