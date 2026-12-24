@@ -157,6 +157,40 @@ for f in files:
 print(f'inline JS gate: {inline_checked} inline scripts parsed with node --check')
 print('inline JS gate files: ' + ', '.join(inline_files))
 
+# 9. Sitemap freshness gate (t_6bd04582): sitemap lastmod is set at
+#    generation time by mksitemap.py (date.today()). If HEAD is >24h newer
+#    than the newest sitemap lastmod, the sitemap is stale — a frozen
+#    lastmod hides missed deploys. Compare HEAD commit date (git log) vs
+#    max <lastmod> in sitemap.xml (index + per-language files).
+try:
+    _r = subprocess.run(['git', '-C', REPO, 'log', '-1', '--format=%ct'],
+                        capture_output=True, text=True, timeout=10)
+    if _r.returncode == 0 and _r.stdout.strip().isdigit():
+        head_ts = int(_r.stdout.strip())
+        _lmods = []
+        for _p in ['sitemap.xml', 'sitemap-de.xml', 'sitemap-en.xml',
+                   'sitemap-fr.xml', 'sitemap-it.xml']:
+            if os.path.exists(os.path.join(REPO, _p)):
+                _lmods += re.findall(r'<lastmod>([^<]+)</lastmod>',
+                                     open(os.path.join(REPO, _p),
+                                          encoding='utf-8').read())
+        if _lmods:
+            import datetime as _dt
+            newest = max(_lmods)
+            try:
+                newest_dt = _dt.datetime.strptime(newest, '%Y-%m-%d')
+                newest_ts = int(_dt.datetime(
+                    newest_dt.year, newest_dt.month, newest_dt.day,
+                    tzinfo=_dt.timezone.utc).timestamp())
+                if head_ts - newest_ts > 24 * 3600:
+                    problems.append(
+                        f'sitemap: newest lastmod {newest} is >24h older '
+                        f'than HEAD (head_ts={head_ts}, newest_ts={newest_ts})')
+            except ValueError:
+                problems.append(f'sitemap: unparsable lastmod {newest!r}')
+except Exception:
+    pass  # no git (e.g. scratch export) — freshness is best-effort here
+
 print(f'checked {len(files)} pages')
 if problems:
     print(f'{len(problems)} PROBLEM(S):')
