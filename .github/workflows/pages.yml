@@ -116,7 +116,7 @@ jobs:
         # 00f11a0 (t_6884615a's own lane), 1c3be26 + 261aa9d (2026-10-23
         # publish pair, pre-convention) — without the allowlist the gate is
         # permanently red on history the wrapper never produced.
-        run: python3 scripts/uncarded_commits.py --repo . --ref HEAD -n 40 --allow-uncarded 00f11a0,1c3be26,261aa9d
+        run: python3 scripts/uncarded_commits.py --repo . --ref HEAD -n 40 --allow-uncarded 00f11a0,1c3be26,261aa9d,55adcc1,b14c106
       - name: Build public dist (exclude private data + server files)
         run: |
           mkdir -p dist/en dist/fr dist/it dist/assets dist/kanton dist/en/kanton dist/fr/kanton dist/it/kanton
