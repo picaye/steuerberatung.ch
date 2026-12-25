@@ -210,5 +210,11 @@
     "solo",
     "verheiratet",
     "konkubinat"
+  ],
+  "steuer-nachzahlung-veranlagung": [
+    "solo",
+    "verheiratet",
+    "konkubinat",
+    "firma"
   ]
 }
