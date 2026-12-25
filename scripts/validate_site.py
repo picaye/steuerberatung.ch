@@ -157,9 +157,9 @@ for f in files:
 print(f'inline JS gate: {inline_checked} inline scripts parsed with node --check')
 print('inline JS gate files: ' + ', '.join(inline_files))
 
-# 9. Sitemap freshness gate (t_6bd04582): sitemap lastmod is set at
-#    generation time by mksitemap.py (date.today()). If HEAD is >24h newer
-#    than the newest sitemap lastmod, the sitemap is stale — a frozen
+# 9. Sitemap freshness gate (t_6bd04582 / t_bdcb6a83): sitemap lastmod is set
+#    at generation time by mksitemap.py (date.today()). Fail when the newest
+#    <lastmod> date is older than the HEAD commit date (UTC) — a frozen
 #    lastmod hides missed deploys. Compare HEAD commit date (git log) vs
 #    max <lastmod> in sitemap.xml (index + per-language files).
 try:
@@ -169,7 +169,7 @@ try:
         head_ts = int(_r.stdout.strip())
         _lmods = []
         for _p in ['sitemap.xml', 'sitemap-de.xml', 'sitemap-en.xml',
-                   'sitemap-fr.xml', 'sitemap-it.xml']:
+                   'sitemap-fr.xml', 'sitemap-it.xml', 'sitemap-kanton.xml']:
             if os.path.exists(os.path.join(REPO, _p)):
                 _lmods += re.findall(r'<lastmod>([^<]+)</lastmod>',
                                      open(os.path.join(REPO, _p),
@@ -178,14 +178,18 @@ try:
             import datetime as _dt
             newest = max(_lmods)
             try:
-                newest_dt = _dt.datetime.strptime(newest, '%Y-%m-%d')
+                newest_dt = _dt.datetime.strptime(newest[:10], '%Y-%m-%d')
                 newest_ts = int(_dt.datetime(
                     newest_dt.year, newest_dt.month, newest_dt.day,
                     tzinfo=_dt.timezone.utc).timestamp())
-                if head_ts - newest_ts > 24 * 3600:
+                head_day_start = int(_dt.datetime.fromtimestamp(
+                    head_ts, tz=_dt.timezone.utc).replace(
+                        hour=0, minute=0, second=0, microsecond=0).timestamp())
+                if newest_ts < head_day_start:
                     problems.append(
-                        f'sitemap: newest lastmod {newest} is >24h older '
-                        f'than HEAD (head_ts={head_ts}, newest_ts={newest_ts})')
+                        f'sitemap: newest lastmod {newest} is older than '
+                        f'HEAD commit date (head_ts={head_ts}, '
+                        f'newest_ts={newest_ts})')
             except ValueError:
                 problems.append(f'sitemap: unparsable lastmod {newest!r}')
 except Exception:
