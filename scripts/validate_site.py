@@ -195,6 +195,56 @@ try:
 except Exception:
     pass  # no git (e.g. scratch export) — freshness is best-effort here
 
+# 10. Search-index count gate (t_5486d9a1): assets/search-index.js is the single
+#    source of truth for the guide count printed on the 4 search pages
+#    (suche.html, en/search.html, fr/recherche.html, it/ricerca.html). On the
+#    12-25 probe all 4 pages still printed 200 while the live index already
+#    served 204 (51 per language) and validate_site.py had zero search-index
+#    checks, so nothing could notice the drift. Fail when the printed count,
+#    the language split, or the asset itself regresses.
+SEARCH_PAGES = ['suche.html', 'en/search.html', 'fr/recherche.html', 'it/ricerca.html']
+SEARCH_LANGS = ['de', 'en', 'fr', 'it']
+try:
+    import json as _json
+    _idx_raw = open(os.path.join(REPO, 'assets', 'search-index.js'),
+                    encoding='utf-8').read()
+    _idx_m = re.search(r'window\.SEARCH_INDEX\s*=\s*(\[.*\])\s*;?\s*$', _idx_raw, re.S)
+    if not _idx_m:
+        problems.append('search-index: window.SEARCH_INDEX not found or not parsable')
+    else:
+        _entries = _json.loads(_idx_m.group(1))
+        if not isinstance(_entries, list) or not _entries:
+            problems.append('search-index: parsed index is empty or not a list')
+        else:
+            _counts = {}
+            for _e in _entries:
+                _counts[_e.get('l')] = _counts.get(_e.get('l'), 0) + 1
+            if sorted(_counts) != sorted(SEARCH_LANGS):
+                problems.append(f'search-index: languages={sorted(_counts)} '
+                                f'want={sorted(SEARCH_LANGS)}')
+            for _p in SEARCH_PAGES:
+                _pp = os.path.join(REPO, _p)
+                if not os.path.exists(_pp):
+                    problems.append(f'search-index: missing search page {_p}')
+                    continue
+                _s = open(_pp, encoding='utf-8').read()
+                _intro = re.search(r'<p class="search-intro[^"]*"[^>]*>(.*?)</p>', _s, re.S)
+                if not _intro:
+                    problems.append(f'{_p}: no search-intro paragraph')
+                    continue
+                _c = re.search(r'<strong>(\d+)\s*([^<]*?)</strong>', _intro.group(1))
+                if not _c:
+                    problems.append(f'{_p}: search-intro has no <strong> count')
+                    continue
+                _stated = int(_c.group(1))
+                if _stated != len(_entries):
+                    problems.append(f'{_p}: search-intro states {_stated} {_c.group(2).strip()} '
+                                    f'but assets/search-index.js holds {len(_entries)} entries')
+            print('search-index gate: {} entries [{}]'.format(
+                len(_entries), ', '.join(f'{k}={v}' for k, v in sorted(_counts.items()))))
+except Exception as _idx_exc:
+    problems.append(f'search-index: gate failed to read assets/search-index.js: {_idx_exc!r}')
+
 print(f'checked {len(files)} pages')
 if problems:
     print(f'{len(problems)} PROBLEM(S):')
