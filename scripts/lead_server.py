@@ -15,18 +15,114 @@ import subprocess
 import urllib.parse
 import urllib.request
 import datetime
+import threading
+import time
+import ipaddress
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
 DATA = os.path.join(BASE, "data", "leads.jsonl")
 ANALYTICS = os.path.join(BASE, "data", "analytics.jsonl")
 
+# The lead endpoint is public, so every accepted record costs an SMTP turn and
+# a support inbox follow-up. These limits are deliberately generous for real
+# visitors (a household or office can share one IP) but stop sequential probes.
+LEAD_IP_MAX_PER_HOUR = 5
+LEAD_EMAIL_MAX_PER_DAY = 3
+TAX_IP_MAX_PER_MINUTE = 60
+LEAD_JSON_MAX_BYTES = 16 * 1024
+TAX_JSON_MAX_BYTES = 32 * 1024
+ALLOWED_ORIGINS = {
+    "https://steuerberatung.ch",
+    "https://www.steuerberatung.ch",
+    "https://lead.steuerberatung.ch",
+}
+LOCAL_ORIGINS = {"http://127.0.0.1", "http://localhost"}
+BLOCKED_EMAIL_DOMAINS = {
+    "test.ch", "test.com", "example.com", "example.org", "example.net",
+}
+BLOCKED_NAME = re.compile(r"^(?:probe|test|sample|spam|dummy)(?:\d+)?$", re.I)
+GENERIC_MESSAGES = {
+    "test", "test test", "test123", "hello", "hallo", "ciao", "bonjour",
+    "salut", "buongiorno", "spam", "sample", "dummy",
+}
+
 EMAIL_TO = "info@steuerberatung.ch"
 EMAIL_FROM = "info@steuerberatung.ch"
 EMAIL_ACCOUNT = "steuerberatung"   # himalaya account name
 HIMALAYA = "/opt/homebrew/bin/himalaya"
 
-VERSION = 3
+VERSION = 4
+
+# In-process, per-client abuse controls. The named tunnel terminates here, so
+# CF-Connecting-IP is the useful client key; X-Forwarded-For is a fallback for
+# local/direct deployments. A restart clears the window, which is intentional:
+# this is a best-effort guard, not the only control (validation and the
+# honeypot are stateless).
+class SlidingWindowLimiter:
+    def __init__(self, max_hits, window_seconds):
+        self.max_hits = max_hits
+        self.window_seconds = window_seconds
+        self._hits = {}
+        self._lock = threading.Lock()
+
+    def allow(self, key, now=None):
+        with self._lock:
+            now = time.monotonic() if now is None else now
+            for old_key, hits in list(self._hits.items()):
+                hits = [hit for hit in hits if now - hit < self.window_seconds]
+                if hits:
+                    self._hits[old_key] = hits
+                else:
+                    del self._hits[old_key]
+            hits = self._hits.get(key, [])
+            if len(hits) >= self.max_hits:
+                retry = max(1, int(self.window_seconds - (now - hits[0])))
+                return False, retry
+            hits.append(now)
+            self._hits[key] = hits
+            return True, 0
+
+
+LEAD_IP_LIMITER = SlidingWindowLimiter(LEAD_IP_MAX_PER_HOUR, 60 * 60)
+LEAD_EMAIL_LIMITER = SlidingWindowLimiter(LEAD_EMAIL_MAX_PER_DAY, 60 * 60 * 24)
+TAX_IP_LIMITER = SlidingWindowLimiter(TAX_IP_MAX_PER_MINUTE, 60)
+
+
+def reset_rate_limits():
+    """Test hook: start a clean window without restarting the HTTP server."""
+    LEAD_IP_LIMITER._hits.clear()
+    LEAD_EMAIL_LIMITER._hits.clear()
+    TAX_IP_LIMITER._hits.clear()
+
+
+def client_ip(headers, remote_addr):
+    for header in ("CF-Connecting-IP", "X-Forwarded-For"):
+        value = headers.get(header, "")
+        if not value:
+            continue
+        candidate = value.split(",", 1)[0].strip()
+        try:
+            ipaddress.ip_address(candidate)
+            return candidate
+        except ValueError:
+            continue
+    try:
+        return str(ipaddress.ip_address(remote_addr))
+    except ValueError:
+        return remote_addr or "unknown"
+
+
+def origin_allowed(origin):
+    if not origin:
+        return True
+    try:
+        parsed = urllib.parse.urlparse(origin)
+    except ValueError:
+        return False
+    if parsed.scheme not in ("http", "https") or parsed.path not in ("", "/"):
+        return False
+    return origin.rstrip("/") in ALLOWED_ORIGINS or origin.rstrip("/") in LOCAL_ORIGINS
 
 # ---------------------------------------------------------------- tax proxy
 # Official ESTV Swiss Tax Calculator API (the same engine behind
@@ -316,7 +412,65 @@ TELEGRAM_CHAT = _env("TELEGRAM_CHAT_ID") or "1213412684"
 
 
 def valid_email(e):
-    return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", e or ""))
+    if not isinstance(e, str) or len(e) > 200 or any(c.isspace() for c in e):
+        return False
+    if e.count("@") != 1:
+        return False
+    local, domain = e.rsplit("@", 1)
+    if not local or not domain or "." not in domain:
+        return False
+    return domain.lower() not in BLOCKED_EMAIL_DOMAINS
+
+
+def _text(value, max_len):
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise _InvalidInput("fields must be strings")
+    return value.strip()[:max_len]
+
+
+def validate_lead(data):
+    """Return a fixed-schema lead or raise _InvalidInput for junk/probe data.
+
+    The check is deliberately before store_lead()/auto_reply()/notify_*(): an
+    rejected probe must never trigger an outbound message or a inbox record.
+    """
+    if not isinstance(data, dict):
+        raise _InvalidInput("invalid request")
+    # A filled hidden field is a bot in almost all cases. Absence is allowed
+    # for old/cached clients; the browser adds it automatically.
+    if data.get("company") not in (None, ""):
+        raise _InvalidInput("spam check failed")
+    try:
+        name = _text(data.get("name"), 200)
+        email = _text(data.get("email"), 200).lower()
+        canton = _text(data.get("canton"), 50).upper()
+        situation = _text(data.get("situation"), 100)
+        message = _text(data.get("message"), 2000)
+        lang = _text(data.get("lang"), 5).lower() or "de"
+        page = _text(data.get("page"), 200)
+    except _InvalidInput:
+        raise
+    if not name or BLOCKED_NAME.match(name):
+        raise _InvalidInput("name and valid email required")
+    if not valid_email(email):
+        raise _InvalidInput("name and valid email required")
+    if not situation:
+        raise _InvalidInput("situation required")
+    if len(message) < 12 or message.lower() in GENERIC_MESSAGES:
+        raise _InvalidInput("message must contain a real enquiry")
+    if lang not in ("de", "en", "fr", "it"):
+        raise _InvalidInput("bad language")
+    return {
+        "name": name,
+        "email": email,
+        "canton": canton,
+        "situation": situation,
+        "message": message,
+        "lang": lang,
+        "page": page,
+    }
 
 
 # ---------------------------------------------------------------- auto-reply
@@ -530,15 +684,39 @@ def store_lead(lead):
 
 
 class Handler(BaseHTTPRequestHandler):
-    def _json(self, code, obj):
+    timeout = 10  # close slow/malformed POST connections instead of pinning a worker
+    def _json(self, code, obj, extra_headers=None):
         b = json.dumps(obj).encode()
+        origin = self.headers.get("Origin", "")
+        allow_origin = origin if origin in ALLOWED_ORIGINS else "https://steuerberatung.ch"
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Origin", allow_origin)
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Vary", "Origin")
+        self.send_header("Cache-Control", "no-store")
+        for name, value in (extra_headers or {}).items():
+            self.send_header(name, value)
         self.send_header("Content-Length", str(len(b)))
         self.end_headers()
         self.wfile.write(b)
+
+    def _read_json(self, max_bytes):
+        """Bounded JSON reader; reject malformed/oversized bodies before parsing."""
+        content_type = self.headers.get("Content-Type", "")
+        if content_type.split(";", 1)[0].strip().lower() != "application/json":
+            raise _InvalidInput("Content-Type must be application/json")
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            raise _InvalidInput("invalid Content-Length")
+        if length < 0 or length > max_bytes:
+            raise _InvalidInput("request body too large")
+        raw = self.rfile.read(length) if length else b""
+        try:
+            return json.loads(raw.decode("utf-8") or "{}")
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise _InvalidInput("invalid json")
 
     def do_OPTIONS(self):
         self._json(204, {})
@@ -585,31 +763,41 @@ class Handler(BaseHTTPRequestHandler):
         if self.path not in ("/api/lead", "/api/tax"):
             return self._json(404, {"error": "not found"})
         try:
-            n = int(self.headers.get("Content-Length", 0))
-            data = json.loads(self.rfile.read(n) or b"{}")
-        except Exception:
-            return self._json(400, {"error": "invalid json"})
+            data = self._read_json(
+                LEAD_JSON_MAX_BYTES if self.path == "/api/lead" else TAX_JSON_MAX_BYTES)
+        except _InvalidInput as exc:
+            return self._json(400, {"error": exc.message})
+
+        ip = client_ip(self.headers, self.client_address[0])
         if self.path == "/api/tax":
+            allowed, retry = TAX_IP_LIMITER.allow(ip)
+            if not allowed:
+                return self._json(429, {"error": "too many requests"},
+                                 {"Retry-After": str(retry)})
             try:
                 out = tax_calc(data)
                 return self._json(200 if out.get("ok") else 400, out)
             except Exception as e:
                 return self._json(502, {"error": "upstream",
                                         "detail": str(e)[:120]})
-        lead = {
-            "name": str(data.get("name", ""))[:200],
-            "email": str(data.get("email", ""))[:200],
-            "canton": str(data.get("canton", ""))[:50],
-            "situation": str(data.get("situation", ""))[:500],
-            "message": str(data.get("message", ""))[:2000],
-            "lang": str(data.get("lang", "de"))[:5],
-            "page": str(data.get("page", ""))[:200],
-        }
-        if not lead["name"] or not valid_email(lead["email"]):
-            return self._json(400, {"error": "name and valid email required"})
+
+        if not origin_allowed(self.headers.get("Origin")):
+            return self._json(403, {"error": "request rejected"})
+        allowed, retry = LEAD_IP_LIMITER.allow(ip)
+        if not allowed:
+            return self._json(429, {"error": "too many requests"},
+                             {"Retry-After": str(retry)})
+        try:
+            lead = validate_lead(data)
+        except _InvalidInput as exc:
+            return self._json(400, {"error": exc.message})
+        allowed, retry = LEAD_EMAIL_LIMITER.allow(lead["email"])
+        if not allowed:
+            return self._json(429, {"error": "too many requests"},
+                             {"Retry-After": str(retry)})
         rec = store_lead(lead)
         replied = auto_reply(rec)     # acknowledgement to the enquirer
-        emailed = notify_email(rec)   # lead notification to pino@calzo.com
+        emailed = notify_email(rec)   # lead notification to the site mailbox
         pinged = notify_telegram(rec)  # immediate chat ping (belt and braces)
         self._json(200, {"ok": True, "id": rec["ts"],
                          "replied": replied, "emailed": emailed, "pinged": pinged})

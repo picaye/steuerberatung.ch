@@ -104,8 +104,8 @@
 </select>
 </div>
 <div class="form-field">
-<label for="situation">Interested in</label>
-<select id="situation" name="situation">
+<label for="situation">Interested in *</label>
+<select id="situation" name="situation" required>
 <option value="">– select –</option>
 <option>Banner advertising</option>
 <option>Sponsored guide article</option>
@@ -116,7 +116,7 @@
 </div>
 <div class="form-field">
 <label for="message">Your message</label>
-<textarea id="message" name="message" rows="4" maxlength="2000" placeholder="E.g. company, offer, desired duration"></textarea>
+<textarea id="message" name="message" rows="4" maxlength="2000" required placeholder="E.g. company, offer, desired duration"></textarea>
 </div>
 <label class="consent"><input type="checkbox" required> I agree that my details may be used to process this request in accordance with the <a href="datenschutz.html">privacy policy</a>. *</label>
 <button type="submit" class="btn btn-primary btn-lg">Send request</button>
@@ -157,6 +157,6 @@
 </footer>
 <script src="../assets/endpoint.js"></script>
 <script src="../assets/track.js"></script>
-<script src="../assets/app.js"></script>
+<script src="../assets/app.js?v=5"></script>
 </body>
 </html>

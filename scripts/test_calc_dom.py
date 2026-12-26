@@ -83,7 +83,7 @@ NESTED_CORRUPTION = """<!DOCTYPE html>
 </div>
 <div class="disclaimer">Nur schaetzung.</div>
 </form>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/app.js?v=5"></script>
 </body></html>
 """
 

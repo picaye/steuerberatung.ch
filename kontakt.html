@@ -75,8 +75,8 @@
 </select>
 </div>
 <div class="form-field">
-<label for="situation">Ihre Situation</label>
-<select id="situation" name="situation">
+<label for="situation">Ihre Situation *</label>
+<select id="situation" name="situation" required>
 <option value="">– wählen –</option>
 <option>Angestellt / Lohn</option>
 <option>Selbstständig / Gewerbe</option>
@@ -89,7 +89,7 @@
 </div>
 <div class="form-field">
 <label for="message">Ihre Nachricht</label>
-<textarea id="message" name="message" rows="5" maxlength="2000" placeholder="Z. B. Einkommen ca. CHF 90'000, 2 Kinder, Eigenheim in …"></textarea>
+<textarea id="message" name="message" rows="5" maxlength="2000" required placeholder="Z. B. Einkommen ca. CHF 90'000, 2 Kinder, Eigenheim in …"></textarea>
 </div>
 <label class="consent"><input type="checkbox" required> Ich stimme zu, dass meine Angaben zur Bearbeitung der Anfrage gemäss <a href="datenschutz.html">Datenschutzerklärung</a> verwendet werden. *</label>
 <button type="submit" class="btn btn-primary btn-lg">Anfrage senden</button>
@@ -133,6 +133,6 @@ Antwort innert 24 Stunden (Mo–Fr).</p>
 </footer>
 <script src="assets/endpoint.js"></script>
 <script src="assets/track.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=5"></script>
 </body>
 </html>

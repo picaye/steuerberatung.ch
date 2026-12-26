@@ -103,8 +103,8 @@
 </select>
 </div>
 <div class="form-field">
-<label for="situation">Intérêt pour</label>
-<select id="situation" name="situation">
+<label for="situation">Intérêt pour *</label>
+<select id="situation" name="situation" required>
 <option value="">– choisir –</option>
 <option>Publicité bannière</option>
 <option>Article sponsorisé dans les guides</option>
@@ -115,7 +115,7 @@
 </div>
 <div class="form-field">
 <label for="message">Votre message</label>
-<textarea id="message" name="message" rows="4" maxlength="2000" placeholder="P. ex. entreprise, offre, durée souhaitée"></textarea>
+<textarea id="message" name="message" rows="4" maxlength="2000" required placeholder="P. ex. entreprise, offre, durée souhaitée"></textarea>
 </div>
 <label class="consent"><input type="checkbox" required> J'accepte que mes indications soient utilisées pour traiter ma demande conformément à la <a href="datenschutz.html">déclaration de protection des données</a>. *</label>
 <button type="submit" class="btn btn-primary btn-lg">Envoyer la demande</button>
@@ -156,6 +156,6 @@
 </footer>
 <script src="../assets/endpoint.js"></script>
 <script src="../assets/track.js"></script>
-<script src="../assets/app.js"></script>
+<script src="../assets/app.js?v=5"></script>
 </body>
 </html>

@@ -119,6 +119,26 @@
   }
 
   /* ---------- Lead form (POST /api/lead) ---------- */
+  // A visually hidden trap is cheaper and less intrusive than a CAPTCHA. It is
+  // injected into every lead form (including article CTAs) and mirrored by the
+  // server-side validator; the server also rejects an oversized/malformed body.
+  function installLeadHoneypots() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#lead-form, form.lead-cta-form"), function (form) {
+        if (form.querySelector("[name=company]")) return;
+        var hp = document.createElement("input");
+        hp.type = "text";
+        hp.name = "company";
+        hp.value = "";
+        hp.className = "lead-honeypot";
+        hp.setAttribute("autocomplete", "off");
+        hp.setAttribute("tabindex", "-1");
+        hp.setAttribute("aria-hidden", "true");
+        hp.style.cssText = "position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;";
+        form.appendChild(hp);
+      });
+  }
+  installLeadHoneypots();
   var form = document.getElementById("lead-form");
   if (form) {
     var status = document.getElementById("form-status");
@@ -141,7 +161,9 @@
         canton: form.querySelector("[name=canton]").value,
         situation: form.querySelector("[name=situation]").value,
         message: form.querySelector("[name=message]").value.trim(),
-        lang: docLang
+        lang: docLang,
+        page: location.pathname,
+        company: form.querySelector("[name=company]").value.trim()
       };
       if (!data.name || !data.email) {
         if (status) { status.className = "form-status err"; status.textContent = T.errRequired; }
@@ -183,7 +205,11 @@
         body: JSON.stringify(data)
       })
         .then(function (res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          if (!res.ok) {
+            var error = new Error("HTTP " + res.status);
+            error.status = res.status;
+            throw error;
+          }
           return res.json();
         })
         .then(function (out) {
@@ -192,7 +218,14 @@
           if (status) { status.className = "form-status ok"; status.textContent = T.ok; }
           form.reset();
         })
-        .catch(function () {
+        .catch(function (err) {
+          // A rejected/spam submission must not fall through to mailFallback:
+          // that would hand the same probe a second delivery path.
+          if (err && err.status >= 400 && err.status < 500) {
+            if (status) { status.className = "form-status err"; status.textContent = T.errSend; }
+            if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
+            return;
+          }
           // Endpoint unreachable (tunnel down, quota, network): fall back to
           // mail rather than telling the visitor their enquiry failed.
           mailFallback();
@@ -218,7 +251,8 @@
       situation: form.getAttribute("data-situation") || "",
       message: field("message"),
       lang: docLang,
-      page: location.pathname
+      page: location.pathname,
+      company: field("company")
     };
     if (!data.name || !data.email) { say("err", T.errRequired); return; }
     var btn = form.querySelector("button[type=submit]");
@@ -240,7 +274,14 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
     })
-      .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+      .then(function (res) {
+        if (!res.ok) {
+          var error = new Error("HTTP " + res.status);
+          error.status = res.status;
+          throw error;
+        }
+        return res.json();
+      })
       .then(function (out) {
         if (!out || out.ok !== true) throw new Error("server did not store lead");
         // Success replaces the form: no accidental double submits.
@@ -250,7 +291,14 @@
         done.textContent = T.ok;
         if (form.parentNode) form.parentNode.replaceChild(done, form);
       })
-      .catch(fail);
+      .catch(function (err) {
+        if (err && err.status >= 400 && err.status < 500) {
+          say("err", T.errSend);
+          if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
+          return;
+        }
+        fail();
+      });
   }
   Array.prototype.forEach.call(document.querySelectorAll("form.lead-cta-form"), function (f) {
     f.addEventListener("submit", function (e) { leadCtaSend(f, e); });
