@@ -82,5 +82,23 @@ class ValidateSiteLiveLinkTest(unittest.TestCase):
         self.assertIn("sitemap live", result.stdout + result.stderr)
 
 
+    def test_stale_search_index_version_is_named_and_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "source"
+            self.copy_source(repo)
+            page = repo / "suche.html"
+            text = page.read_text(encoding="utf-8")
+            self.assertIn('assets/search-index.js?v=4', text)
+            page.write_text(
+                text.replace('assets/search-index.js?v=4', 'assets/search-index.js?v=3'),
+                encoding="utf-8",
+            )
+            result = self.run_validator(repo)
+        output = result.stdout + result.stderr
+        self.assertNotEqual(result.returncode, 0, output)
+        self.assertIn("search-index version", output)
+        self.assertIn("suche.html", output)
+
+
 if __name__ == "__main__":
     unittest.main()

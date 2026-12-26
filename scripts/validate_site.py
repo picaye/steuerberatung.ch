@@ -303,7 +303,29 @@ if _entries is not None:
     except Exception as _scope_exc:
         problems.append(f'search-index: scope gate failed: {_scope_exc!r}')
 
-# 12. Live-link gates (t_7d64af0d / t_6a582c2d). Local file existence does not
+# 12. Search-index cache-version gate (t_b295b56e). The generated asset has no
+# independent version field; its four consumers carry the newest shared ?v=N.
+# A stale language page silently keeps loading an old cached index.
+_search_versions = {}
+_all_search_versions = []
+for _p in SEARCH_PAGES:
+    _text = open(os.path.join(REPO, _p), encoding='utf-8').read()
+    _versions = re.findall(r'search-index\.js\?v=([0-9]+)', _text)
+    if len(_versions) != 1:
+        problems.append(f'{_p}: search-index version references={_versions} want exactly one ?v=N')
+    else:
+        _search_versions[_p] = _versions[0]
+        _all_search_versions.append(_versions[0])
+if _all_search_versions:
+    _newest = max(_all_search_versions, key=int)
+    for _p, _version in _search_versions.items():
+        if _version != _newest:
+            problems.append(f'{_p}: search-index version v={_version} != newest v={_newest}')
+    print(f'search-index version gate: newest=v{_newest}, pages={len(_search_versions)}')
+else:
+    problems.append('search-index version: no search-index.js?v=N references found')
+
+# 13. Live-link gates (t_7d64af0d / t_6a582c2d). Local file existence does not
 # prove that the deployed URL answers 200; check every current sitemap URL and
 # every search-index entry against the public site. Bounded concurrency keeps
 # the 360-page gate practical in CI.
