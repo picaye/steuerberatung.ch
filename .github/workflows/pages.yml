@@ -63,6 +63,15 @@ jobs:
         # Non-numeric and fractional canton locations must be rejected locally
         # with JSON 400, not forwarded to ESTV and surfaced as Cloudflare 502.
         run: python3 scripts/test_lead_server.py
+      - name: Gate — tax API numeric-input validation (t_7c2e2d62/t_0df3db02/t_0abf6a33)
+        # The 2026-12-26 live probes found fractional (85000.5), boolean
+        # (taxable=true), empty (taxable="" / children={} / confession=[]) and
+        # negative or string-typed (taxable=-5, taxable="85000") numerics all
+        # answering HTTP 200 — int(x or default) silently turned them into a
+        # different filing (taxable=true collapsed the known control from
+        # 10236 to 107). Every one of those must be a field-specific JSON 400
+        # and must never reach ESTV. stdlib-only, no pip; _estv is stubbed.
+        run: python3 scripts/test_tax_input_validation.py
       - name: Gate — calculator CTA form-nesting DOM shape (t_31134495)
         # The c405367 corruption (fixed by 12f1913, live 2026-11-27 23:17Z):
         # .lead-cta-form sat nested inside the calculator form on 8 pages —

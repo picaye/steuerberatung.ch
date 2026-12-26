@@ -106,14 +106,128 @@ def tax_locations(q, year):
     return out
 
 
+# ------------------------------------------------------- strict input validation
+# Every numeric field below used to go through `int(data.get(k) or default)`,
+# which silently truncated whatever a JSON caller actually sent: 85000.5 ->
+# 85000, true -> 1, "" -> 0, -5 -> 0, "85000" -> 85000. The 2026-12-26 live
+# probes behind t_7c2e2d62 / t_0df3db02 / t_0abf6a33 measured HTTP 200 for all
+# of them, including `taxable=true` collapsing the known control from 10236 to
+# 107 and `taxable=""` producing a zero-tax filing. A calculator must reject a
+# malformed filing, never guess at it, so the JSON type is validated BEFORE any
+# conversion and anything that is not the documented scalar returns a
+# field-specific 400.
+
+
+class _InvalidInput(Exception):
+    """Carries the field-specific JSON 400 message."""
+
+    def __init__(self, message):
+        super().__init__(message)
+        self.message = message
+
+
+def _number_like(text):
+    """True when a string is a JSON number in disguise ('85000', '1.5', ' 5')."""
+    try:
+        float(text.strip())
+        return True
+    except (AttributeError, ValueError):
+        return False
+
+
+def _strict_int(raw, label, legacy):
+    """Validate one numeric JSON field; return None for absent/null.
+
+    Raises _InvalidInput for booleans, strings, fractional numbers and
+    negatives. Integer-valued floats (85000.0) are accepted: JSON has no
+    int/float split, only the fractional part is malformed.
+    """
+    if raw is None:
+        return None
+    if isinstance(raw, bool):
+        raise _InvalidInput("%s must be a whole number" % label)
+    if isinstance(raw, (dict, list, tuple, set)):
+        raise _InvalidInput("%s must not be empty" % label)
+    if isinstance(raw, str):
+        if _number_like(raw):
+            raise _InvalidInput("%s must be a number, not a string" % label)
+        raise _InvalidInput(legacy)
+    if not isinstance(raw, (int, float)):
+        raise _InvalidInput(legacy)
+    if isinstance(raw, float) and not raw.is_integer():
+        raise _InvalidInput("%s must be a whole number" % label)
+    if raw < 0:
+        raise _InvalidInput("%s must not be negative" % label)
+    return int(raw)
+
+
+def _strict_confession(raw):
+    """Validate the confession field before the old str()/upper() coercion.
+
+    `""`, `[]`, `{}` and `false` all used to fall through to `or "NONE"` and
+    were silently read as a NONE filing.
+    """
+    if raw is None:
+        return "NONE"
+    if not isinstance(raw, str) or not raw.strip():
+        raise _InvalidInput("confession must be a non-empty string")
+    key = raw.strip().upper()
+    if key not in CONFESSIONS:
+        raise _InvalidInput("bad confession")
+    return CONFESSIONS[key]
+
+
+def _strict_age(raw):
+    """Validate one child age (children=[...] entries and {age: ...} dicts)."""
+    if isinstance(raw, bool):
+        raise _InvalidInput("children age must be a whole number")
+    if isinstance(raw, str):
+        if _number_like(raw):
+            raise _InvalidInput("children age must be a number, not a string")
+        raise _InvalidInput("invalid children")
+    if not isinstance(raw, (int, float)):
+        raise _InvalidInput("invalid children")
+    if isinstance(raw, float) and not raw.is_integer():
+        raise _InvalidInput("children age must be a whole number")
+    if raw < 0:
+        raise _InvalidInput("children age must not be negative")
+    return int(raw)
+
+
+def _strict_ages(raw):
+    """Validate the children list; None/absent means no children."""
+    if raw is None:
+        return []
+    if isinstance(raw, bool) or not isinstance(raw, list):
+        raise _InvalidInput("children must be a list")
+    if len(raw) > 10:
+        raise _InvalidInput("too many children")
+    ages = []
+    for child in raw:
+        if isinstance(child, dict):
+            if not child:
+                ages.append({"Age": 10})
+                continue
+            age = child.get("age", 10)
+            if age is None:
+                ages.append({"Age": 10})
+                continue
+        else:
+            age = child
+        ages.append({"Age": max(0, min(25, _strict_age(age)))})
+    return ages
+
+
 def tax_calc(data):
     """Validate + forward one simple-tax case to the ESTV API."""
     if not isinstance(data, dict):
         return {"error": "invalid request"}
     try:
-        year = int(data.get("year") or 2026)
-    except (TypeError, ValueError):
-        return {"error": "invalid year"}
+        year = _strict_int(data.get("year"), "year", "invalid year")
+        if year is None:
+            year = 2026
+    except _InvalidInput as exc:
+        return {"error": exc.message}
     if year not in TAX_YEARS:
         return {"error": "unsupported year"}
     try:
@@ -129,35 +243,39 @@ def tax_calc(data):
     if known and loc not in known:
         return {"error": "unknown location"}
     try:
-        rel = int(data.get("rel") or 1)
-    except (TypeError, ValueError):
-        return {"error": "invalid relationship"}
+        rel = _strict_int(data.get("rel"), "rel", "invalid relationship")
+        if rel is None:
+            rel = 1
+    except _InvalidInput as exc:
+        return {"error": exc.message}
     if rel not in (1, 2):
         return {"error": "bad relationship"}
-    conf = CONFESSIONS.get(str(data.get("confession") or "NONE").upper())
-    if conf is None:
-        return {"error": "bad confession"}
-    kids = data.get("children") or []
-    if not isinstance(kids, list) or len(kids) > 10:
-        return {"error": "too many children"}
-    ages = []
-    for k in kids:
-        try:
-            a = int((k or {}).get("age", 10)) if isinstance(k, dict) else int(k)
-        except (TypeError, ValueError):
-            return {"error": "invalid children"}
-        ages.append({"Age": max(0, min(25, a))})
     try:
-        taxable = max(0, min(50_000_000, int(data.get("taxable") or 0)))
-    except (TypeError, ValueError):
-        return {"error": "invalid taxable income"}
+        confession = _strict_confession(data.get("confession"))
+    except _InvalidInput as exc:
+        return {"error": exc.message}
     try:
-        fortune = max(0, min(100_000_000, int(data.get("fortune") or 0)))
-    except (TypeError, ValueError):
-        return {"error": "invalid fortune"}
+        ages = _strict_ages(data.get("children"))
+    except _InvalidInput as exc:
+        return {"error": exc.message}
+    try:
+        taxable = _strict_int(data.get("taxable"), "taxable",
+                              "invalid taxable income")
+        if taxable is None:
+            taxable = 0
+        taxable = max(0, min(50_000_000, taxable))
+    except _InvalidInput as exc:
+        return {"error": exc.message}
+    try:
+        fortune = _strict_int(data.get("fortune"), "fortune", "invalid fortune")
+        if fortune is None:
+            fortune = 0
+        fortune = max(0, min(100_000_000, fortune))
+    except _InvalidInput as exc:
+        return {"error": exc.message}
     r = _estv("API_calculateSimpleTaxes", {
         "TaxYear": year, "TaxLocationID": loc, "Relationship": rel,
-        "Confession1": conf, "Confession2": 0, "Children": ages,
+        "Confession1": confession, "Confession2": 0, "Children": ages,
         "TaxableIncomeCanton": taxable, "TaxableIncomeFed": taxable,
         "TaxableFortune": fortune})
     resp = r.get("response")
