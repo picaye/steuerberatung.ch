@@ -41,6 +41,34 @@ TAX_YEARS = {2025, 2026}
 CONFESSIONS = {"NONE": "NONE", "REFORMED": 1, "ROMAN_CATHOLIC": 2,
                "CHRIST_CATHOLIC": 3, "OTHERS": 5}
 _tax_cache = {}
+_KNOWN_LOCATION_IDS = None
+
+
+def _known_location_ids():
+    """Every TaxLocationID in the official ESTV factors feed.
+
+    The range check in tax_calc is not a validity check: 999999999 sits inside
+    [100000000, 999999999] but is not a real municipality, so ESTV answers
+    HTTP 500 'SimpleTax Calculation Error' and the handler surfaced a 502
+    (t_dbb536bd). Validate against the same dataset gen_locations.py is built
+    from. An empty set means the fixture is unavailable — keep the old
+    upstream path rather than rejecting every request.
+    """
+    global _KNOWN_LOCATION_IDS
+    if _KNOWN_LOCATION_IDS is None:
+        ids = set()
+        try:
+            src = os.path.join(BASE, "scripts", "fixtures",
+                               "estv_raw_factors_2026.json")
+            with open(src, encoding="utf-8") as fh:
+                for row in json.load(fh).get("response", []):
+                    ident = (row.get("Location") or {}).get("TaxLocationID")
+                    if isinstance(ident, int):
+                        ids.add(ident)
+        except Exception:
+            ids = set()
+        _KNOWN_LOCATION_IDS = ids
+    return _KNOWN_LOCATION_IDS
 
 
 def _estv(op, body):
@@ -85,6 +113,9 @@ def tax_calc(data):
         return {"error": "unsupported year"}
     loc = int(data.get("loc") or 0)
     if not (100000000 <= loc <= 999999999):
+        return {"error": "unknown location"}
+    known = _known_location_ids()
+    if known and loc not in known:
         return {"error": "unknown location"}
     rel = int(data.get("rel") or 1)
     if rel not in (1, 2):
