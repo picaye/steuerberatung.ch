@@ -161,43 +161,91 @@ for f in files:
 print(f'inline JS gate: {inline_checked} inline scripts parsed with node --check')
 print('inline JS gate files: ' + ', '.join(inline_files))
 
-# 9. Sitemap freshness gate (t_6bd04582 / t_bdcb6a83): sitemap lastmod is set
-#    at generation time by mksitemap.py (date.today()). Fail when the newest
-#    <lastmod> date is older than the HEAD commit date (UTC) — a frozen
-#    lastmod hides missed deploys. Compare HEAD commit date (git log) vs
-#    max <lastmod> in sitemap.xml (index + per-language files).
+# 9. Sitemap per-path freshness gate (t_2260c1ca, supersedes the global-max
+#    form from t_6bd04582): mksitemap stamps each page from that path's last
+#    git commit. Therefore only pages changed in HEAD need a lastmod on/after
+#    the HEAD date. A script/config-only commit must not fail forever merely
+#    because no page changed, while a stale page cannot hide behind a fresh
+#    sibling entry.
 try:
-    _r = subprocess.run(['git', '-C', REPO, 'log', '-1', '--format=%ct'],
-                        capture_output=True, text=True, timeout=10)
-    if _r.returncode == 0 and _r.stdout.strip().isdigit():
-        head_ts = int(_r.stdout.strip())
-        _lmods = []
-        for _p in ['sitemap.xml', 'sitemap-de.xml', 'sitemap-en.xml',
-                   'sitemap-fr.xml', 'sitemap-it.xml']:
-            if os.path.exists(os.path.join(REPO, _p)):
-                _lmods += re.findall(r'<lastmod>([^<]+)</lastmod>',
-                                     open(os.path.join(REPO, _p),
-                                          encoding='utf-8').read())
-        if _lmods:
-            import datetime as _dt
-            newest = max(_lmods)
+    import json as _json
+    _r = subprocess.run(
+        ['git', '-C', REPO, 'diff-tree', '--root', '--no-commit-id', '--name-only', '-r', 'HEAD'],
+        capture_output=True, text=True, timeout=10,
+    )
+    _changed_paths = _r.stdout.splitlines() if _r.returncode == 0 else []
+    _head_r = subprocess.run(
+        ['git', '-C', REPO, 'log', '-1', '--format=%ct'],
+        capture_output=True, text=True, timeout=10,
+    )
+    _head_ts = int(_head_r.stdout.strip()) if _head_r.returncode == 0 and _head_r.stdout.strip().isdigit() else 0
+    if _head_ts:
+        import datetime as _dt
+        _head_day_start = int(_dt.datetime.fromtimestamp(
+            _head_ts, tz=_dt.timezone.utc).replace(
+                hour=0, minute=0, second=0, microsecond=0).timestamp())
+        _pending_slugs = set()
+        try:
+            for _line in open(os.path.join(REPO, 'data', 'content-research.jsonl'), encoding='utf-8'):
+                try:
+                    _record = _json.loads(_line)
+                except Exception:
+                    continue
+                if _record.get('status') == 'pending' and _record.get('slug'):
+                    _pending_slugs.add(_record['slug'])
+        except FileNotFoundError:
+            pass
+        _sitemap_entries = {}
+        _freshness_langs = ('de', 'en', 'fr', 'it')
+        for _lg in _freshness_langs:
+            _txt = open(os.path.join(REPO, f'sitemap-{_lg}.xml'), encoding='utf-8').read()
+            for _block in re.findall(r'<url>(.*?)</url>', _txt, re.S):
+                _loc = re.search(r'<loc>([^<]+)</loc>', _block)
+                _lastmod = re.search(r'<lastmod>([^<]+)</lastmod>', _block)
+                if _loc and _lastmod:
+                    _sitemap_entries[(_lg, _loc.group(1))] = _lastmod.group(1)
+        _freshness_checked = 0
+        for _path in _changed_paths:
+            _name = os.path.basename(_path)
+            if not _path.endswith('.html') or 'yandex_' in _name or 'google' in _name.lower():
+                continue
+            if not os.path.isfile(os.path.join(REPO, _path)):
+                continue  # deletion: no current sitemap entry to refresh
+            _head = open(os.path.join(REPO, _path), encoding='utf-8', errors='ignore').read(4096)
+            if 'name="robots"' in _head and 'noindex' in _head:
+                continue
+            _stem = os.path.splitext(_name)[0]
+            if _stem in _pending_slugs:
+                continue
+            if _path == 'index.html':
+                _loc_url = BASE + '/'
+                _lg = 'de'
+            else:
+                _top = _path.split('/')[0] if '/' in _path else 'de'
+                _lg = _top if _top in ('en', 'fr', 'it') else 'de'
+                if _path.endswith('/index.html'):
+                    _loc_url = BASE + '/' + os.path.dirname(_path) + '/'
+                else:
+                    _loc_url = BASE + '/' + _path
+            _actual = _sitemap_entries.get((_lg, _loc_url))
+            if _actual is None:
+                problems.append(
+                    f'sitemap per-path freshness: {_path} -> {_loc_url} has no entry in sitemap-{_lg}.xml')
+                continue
             try:
-                newest_dt = _dt.datetime.strptime(newest[:10], '%Y-%m-%d')
-                newest_ts = int(_dt.datetime(
-                    newest_dt.year, newest_dt.month, newest_dt.day,
-                    tzinfo=_dt.timezone.utc).timestamp())
-                head_day_start = int(_dt.datetime.fromtimestamp(
-                    head_ts, tz=_dt.timezone.utc).replace(
-                        hour=0, minute=0, second=0, microsecond=0).timestamp())
-                if newest_ts < head_day_start:
+                _day = _dt.datetime.strptime(_actual[:10], '%Y-%m-%d').date()
+                _actual_ts = int(_dt.datetime(
+                    _day.year, _day.month, _day.day, tzinfo=_dt.timezone.utc).timestamp())
+                if _actual_ts < _head_day_start:
                     problems.append(
-                        f'sitemap: newest lastmod {newest} is older than '
-                        f'HEAD commit date (head_ts={head_ts}, '
-                        f'newest_ts={newest_ts})')
+                        f'sitemap per-path freshness: {_path} -> {_loc_url} lastmod {_actual} '
+                        f'is older than HEAD commit date (head_ts={_head_ts}, newest_ts={_actual_ts})')
             except ValueError:
-                problems.append(f'sitemap: unparsable lastmod {newest!r}')
-except Exception:
-    pass  # no git (e.g. scratch export) — freshness is best-effort here
+                problems.append(f'sitemap per-path freshness: {_path} has unparsable lastmod {_actual!r}')
+            _freshness_checked += 1
+        print(f'sitemap per-path freshness gate: {_freshness_checked} changed page paths checked')
+except Exception as _freshness_exc:
+    print(f'sitemap per-path freshness gate: SKIPPED: {_freshness_exc!r}', file=sys.stderr)
 
 # 10. Search-index gates (t_5486d9a1 count gate, t_8e8c5a02 scope gate).
 #    assets/search-index.js is generated by gen_search_index.py, which emits one

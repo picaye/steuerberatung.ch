@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os, glob, json, datetime, subprocess
+from datetime import timezone
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://steuerberatung.ch"
 # Guard (t_58b0adf3): only pages tracked in git enter the sitemap — an
@@ -45,8 +46,40 @@ if _pending:
         else:
             kept.append(f)
     files = kept
+
+def _lastmod_date(rel):
+    """Return the page's last-commit date (UTC), with today as fallback.
+
+    --follow keeps a rename attached to the page's real history. The generator
+    runs only for tracked files, so the fallback covers non-git exports and
+    transient git failures without putting an untracked draft into the sitemap.
+    A dirty tracked page also gets today: publish_commit stages generated
+    sitemaps before its content commit, and that page's new date must not lag
+    the commit it is about to enter.
+    """
+    try:
+        dirty = subprocess.run(
+            ["git", "-C", BASE, "status", "--porcelain", "--", rel],
+            capture_output=True, text=True, timeout=15,
+        )
+        if dirty.returncode == 0 and dirty.stdout.strip():
+            return datetime.date.today().isoformat()
+        r = subprocess.run(
+            ["git", "-C", BASE, "log", "--follow", "-1", "--format=%ct", "--", rel],
+            capture_output=True, text=True, timeout=15,
+        )
+        stamp = r.stdout.strip()
+        if r.returncode == 0 and stamp.isdigit():
+            return datetime.datetime.fromtimestamp(
+                int(stamp), tz=timezone.utc
+            ).date().isoformat()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return datetime.date.today().isoformat()
+
 urls = []
 per_lang = {"de": [], "en": [], "fr": [], "it": []}
+per_lang_lastmod = {}
 for f in files:
     # Staged/draft pages carry <meta name="robots" content="noindex"> — keep them out of the sitemap.
     with open(f, encoding="utf-8", errors="ignore") as fh:
@@ -60,9 +93,11 @@ for f in files:
         path = "/" if rel == "index.html" else "/" + os.path.dirname(rel) + "/"
     else:
         path = "/" + rel
-    entry = f"  <url><loc>{SITE}{path}</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>"
+    lastmod = _lastmod_date(rel)
+    entry = f"  <url><loc>{SITE}{path}</loc><lastmod>{lastmod}</lastmod></url>"
     urls.append(entry)
     per_lang.setdefault(lang, []).append(entry)
+    per_lang_lastmod[lang] = max(lastmod, per_lang_lastmod.get(lang, lastmod))
 
 def urlset(entries):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -70,10 +105,13 @@ def urlset(entries):
 
 for lang, entries in per_lang.items():
     open(BASE + f"/sitemap-{lang}.xml", "w").write(urlset(entries))
-today = datetime.date.today().isoformat()
+index_lastmod = max(
+    per_lang_lastmod.values(),
+    default=datetime.date.today().isoformat(),
+)
 idx = ['<?xml version="1.0" encoding="UTF-8"?>', '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for lang in ("de", "en", "fr", "it"):
-    idx.append(f"  <sitemap><loc>{SITE}/sitemap-{lang}.xml</loc><lastmod>{today}</lastmod></sitemap>")
+    idx.append(f"  <sitemap><loc>{SITE}/sitemap-{lang}.xml</loc><lastmod>{index_lastmod}</lastmod></sitemap>")
 idx.append("</sitemapindex>")
 idx.append("")
 open(BASE + "/sitemap.xml", "w").write("\n".join(idx))
