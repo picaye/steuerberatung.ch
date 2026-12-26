@@ -3,9 +3,11 @@
 
 These are integration tests: they contact https://steuerberatung.ch and run
 validate_site.py from a temporary source tree. The mutation cases prove that a
-dead search-index slug or sitemap URL is named and fails the gate; the clean
-case proves every current sitemap URL is live.
+dead search-index slug, sitemap URL, or search-page count drift is named and
+fails the gate; the clean cases prove every current sitemap URL is live and all
+four live search pages agree with the live index.
 """
+import json
 import os
 import re
 import shutil
@@ -14,11 +16,24 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 class ValidateSiteLiveLinkTest(unittest.TestCase):
+    LIVE_BASE = "https://steuerberatung.ch/"
+    SEARCH_PAGES = ("suche.html", "en/search.html", "fr/recherche.html", "it/ricerca.html")
+
+    def fetch_live(self, relative_url):
+        request = Request(
+            self.LIVE_BASE + relative_url,
+            headers={"User-Agent": "Mozilla/5.0 (compatible; validate_site_live/1.0)"},
+        )
+        with urlopen(request, timeout=30) as response:
+            self.assertEqual(response.status, 200)
+            return response.read().decode("utf-8")
+
     def run_validator(self, repo):
         return subprocess.run(
             [sys.executable, str(repo / "scripts" / "validate_site.py")],
@@ -81,6 +96,43 @@ class ValidateSiteLiveLinkTest(unittest.TestCase):
         self.assertIn(missing, result.stdout + result.stderr)
         self.assertIn("sitemap live", result.stdout + result.stderr)
 
+
+    def test_all_live_search_pages_match_live_index(self):
+        index_text = self.fetch_live("assets/search-index.js")
+        match = re.search(r"window\.SEARCH_INDEX\s*=\s*(\[.*\])\s*;?\s*$", index_text, re.S)
+        self.assertIsNotNone(match, "live search index has no window.SEARCH_INDEX array")
+        entries = json.loads(match.group(1))
+        self.assertGreater(len(entries), 0)
+
+        for page in self.SEARCH_PAGES:
+            html = self.fetch_live(page)
+            intro = re.search(r'<p class="search-intro[^"]*"[^>]*>(.*?)</p>', html, re.S)
+            self.assertIsNotNone(intro, page)
+            stated = re.search(r"<strong>(\d+)\s*([^<]*?)</strong>", intro.group(1))
+            self.assertIsNotNone(stated, page)
+            self.assertEqual(
+                int(stated.group(1)),
+                len(entries),
+                f"{page}: live count disagrees with {len(entries)} index entries",
+            )
+
+    def test_search_page_count_drift_is_named_and_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "source"
+            self.copy_source(repo)
+            page = repo / "suche.html"
+            text = page.read_text(encoding="utf-8")
+            stated = re.search(r"<strong>(\d+)\s*([^<]*?)</strong>", text)
+            self.assertIsNotNone(stated)
+            drifted = str(int(stated.group(1)) + 1)
+            text = text[: stated.start(1)] + drifted + text[stated.end(1) :]
+            page.write_text(text, encoding="utf-8")
+            result = self.run_validator(repo)
+        output = result.stdout + result.stderr
+        self.assertNotEqual(result.returncode, 0, output)
+        self.assertIn("suche.html", output)
+        self.assertIn(f"search-intro states {drifted}", output)
+        self.assertIn("assets/search-index.js holds", output)
 
     def test_stale_search_index_version_is_named_and_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
