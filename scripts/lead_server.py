@@ -111,7 +111,13 @@ def tax_calc(data):
     year = int(data.get("year") or 2026)
     if year not in TAX_YEARS:
         return {"error": "unsupported year"}
-    loc = int(data.get("loc") or 0)
+    try:
+        loc_value = data.get("loc")
+        if isinstance(loc_value, float) and not loc_value.is_integer():
+            return {"error": "unknown location"}
+        loc = int(loc_value or 0)
+    except (TypeError, ValueError):
+        return {"error": "unknown location"}
     if not (100000000 <= loc <= 999999999):
         return {"error": "unknown location"}
     known = _known_location_ids()

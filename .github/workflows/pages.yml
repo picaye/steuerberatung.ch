@@ -55,6 +55,10 @@ jobs:
         # suite pins the config-anchored single-owner match and the host
         # wrapper's exit-10 -> cron-success mapping. stdlib-only, no pip.
         run: python3 scripts/test_lead_guard.py
+      - name: Gate — tax API location-input regression (t_434c3692)
+        # Non-numeric and fractional canton locations must be rejected locally
+        # with JSON 400, not forwarded to ESTV and surfaced as Cloudflare 502.
+        run: python3 scripts/test_lead_server.py
       - name: Gate — calculator CTA form-nesting DOM shape (t_31134495)
         # The c405367 corruption (fixed by 12f1913, live 2026-11-27 23:17Z):
         # .lead-cta-form sat nested inside the calculator form on 8 pages —
