@@ -108,7 +108,12 @@ def tax_locations(q, year):
 
 def tax_calc(data):
     """Validate + forward one simple-tax case to the ESTV API."""
-    year = int(data.get("year") or 2026)
+    if not isinstance(data, dict):
+        return {"error": "invalid request"}
+    try:
+        year = int(data.get("year") or 2026)
+    except (TypeError, ValueError):
+        return {"error": "invalid year"}
     if year not in TAX_YEARS:
         return {"error": "unsupported year"}
     try:
@@ -123,7 +128,10 @@ def tax_calc(data):
     known = _known_location_ids()
     if known and loc not in known:
         return {"error": "unknown location"}
-    rel = int(data.get("rel") or 1)
+    try:
+        rel = int(data.get("rel") or 1)
+    except (TypeError, ValueError):
+        return {"error": "invalid relationship"}
     if rel not in (1, 2):
         return {"error": "bad relationship"}
     conf = CONFESSIONS.get(str(data.get("confession") or "NONE").upper())
@@ -134,10 +142,19 @@ def tax_calc(data):
         return {"error": "too many children"}
     ages = []
     for k in kids:
-        a = int((k or {}).get("age", 10)) if isinstance(k, dict) else int(k)
+        try:
+            a = int((k or {}).get("age", 10)) if isinstance(k, dict) else int(k)
+        except (TypeError, ValueError):
+            return {"error": "invalid children"}
         ages.append({"Age": max(0, min(25, a))})
-    taxable = max(0, min(50_000_000, int(data.get("taxable") or 0)))
-    fortune = max(0, min(100_000_000, int(data.get("fortune") or 0)))
+    try:
+        taxable = max(0, min(50_000_000, int(data.get("taxable") or 0)))
+    except (TypeError, ValueError):
+        return {"error": "invalid taxable income"}
+    try:
+        fortune = max(0, min(100_000_000, int(data.get("fortune") or 0)))
+    except (TypeError, ValueError):
+        return {"error": "invalid fortune"}
     r = _estv("API_calculateSimpleTaxes", {
         "TaxYear": year, "TaxLocationID": loc, "Relationship": rel,
         "Confession1": conf, "Confession2": 0, "Children": ages,
