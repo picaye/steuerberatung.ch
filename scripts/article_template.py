@@ -19,6 +19,13 @@ LANGS = ["de", "en", "fr", "it"]
 HTML_LANG = {"de": "de", "en": "en", "fr": "fr-CH", "it": "it-CH"}
 HREFLANG = {"de": "de-CH", "en": "en", "fr": "fr-CH", "it": "it-CH"}
 
+SKIP_LABEL = {
+    "de": "Zum Hauptinhalt springen",
+    "en": "Skip to content",
+    "fr": "Aller au contenu principal",
+    "it": "Vai al contenuto principale",
+}
+
 L = {
     "de": dict(
         nav=[("leistungen.html", "Leistungen"), ("werbung.html", "Werbung"),
@@ -230,7 +237,7 @@ def build(lang, slug, title, meta, sections, related=None, sources=None):
         {"@type": "ListItem", "position": 2, "name": L[lang]["nav"][2][1], "item": crumb_ratg},
         {"@type": "ListItem", "position": 3, "name": title, "item": SITE + ("/" if lang == "de" else "/%s/" % lang) + url_tail}]}
 
-    ld = {"@context": "https://***", "@type": "Article", "headline": title,
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": title,
           "datePublished": today, "dateModified": today,
           "author": {"@type": "Organization", "name": "steuerberatung.ch"}, "reviewedBy": {"@type": "Organization", "name": "steuerberatung.ch Redaktion"},
           "publisher": {"@type": "Organization", "name": "steuerberatung.ch"},
@@ -264,8 +271,9 @@ def build(lang, slug, title, meta, sections, related=None, sources=None):
 <script type="application/ld+json">{json.dumps(breadcrumb, ensure_ascii=False)}</script>
 </head>
 <body>
+<a class="skip-link" href="#main">{SKIP_LABEL[lang]}</a>
 {header}
-<main>
+<main id="main" tabindex="-1">
 <div class="page-head"><div class="container">
 <h1>{title}</h1>
 <p>{t['published'].format(date=today)}</p>

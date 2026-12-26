@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Generate /llms.txt from published Article pages and their canonical URLs."""
+from __future__ import annotations
+
+import html
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LANGS = (("de", ""), ("en", "en/"), ("fr", "fr/"), ("it", "it/"))
+
+
+def html_files():
+    files = sorted(ROOT.glob("*.html"))
+    for lang in ("en", "fr", "it"):
+        files.extend(sorted((ROOT / lang).glob("*.html")))
+        kanton = ROOT / lang / "kanton"
+        if kanton.is_dir():
+            files.extend(sorted(kanton.glob("*.html")))
+    kanton = ROOT / "kanton"
+    if kanton.is_dir():
+        files.extend(sorted(kanton.glob("*.html")))
+    return [p for p in files if not p.name.startswith("yandex_")]
+
+
+def lang_for(path: Path) -> str:
+    parts = path.relative_to(ROOT).parts
+    return parts[0] if parts[0] in LANGS else "de"
+
+
+def records():
+    found = []
+    for path in html_files():
+        if "kanton" in path.relative_to(ROOT).parts:
+            continue
+        text = path.read_text(encoding="utf-8")
+        head = text[:2000]
+        if 'name="robots"' in head and "noindex" in head:
+            continue
+        if '"@type": "Article"' not in text and '"@type":"Article"' not in text:
+            continue
+        canonical = re.search(r'<link rel="canonical" href="([^"]+)"', text)
+        heading = re.search(r"<h1[^>]*>(.*?)</h1>", text, re.S)
+        if not canonical or not heading:
+            raise RuntimeError(f"Article without canonical/h1: {path}")
+        title = html.unescape(re.sub(r"<[^>]+>", "", heading.group(1))).strip()
+        title = re.sub(r"\s+", " ", title)
+        found.append((lang_for(path), title, canonical.group(1)))
+    if len(found) != 204:
+        raise RuntimeError(f"Expected 204 Article pages, found {len(found)}")
+    return found
+
+
+def render(rows):
+    lines = [
+        "# Steuerberatung.ch published guides",
+        "",
+        "Multilingual Swiss tax guides published on steuerberatung.ch.",
+        "This catalogue is generated from the published Article pages and their canonical URLs.",
+        "",
+    ]
+    for lang, _prefix in LANGS:
+        selected = [row for row in rows if row[0] == lang]
+        lines.append(f"## {lang.upper()} ({len(selected)} guides)")
+        lines.append("")
+        for _, title, url in selected:
+            safe_title = re.sub(r"([\\[\]])", r"\\\1", title)
+            lines.append(f"- [{safe_title}]({url})")
+        lines.append("")
+    while lines and lines[-1] == "":
+        lines.pop()
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    output = render(records())
+    (ROOT / "llms.txt").write_text(output, encoding="utf-8")
+    print(f"llms.txt: {len(records())} guide links, four locales")
+
+
+if __name__ == "__main__":
+    main()
