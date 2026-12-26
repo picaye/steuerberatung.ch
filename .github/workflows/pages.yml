@@ -43,6 +43,10 @@ jobs:
         # hand-rolled wc -l mirror check below stays as a build-artifact
         # sanity net. stdlib-only script, no pip install needed.
         run: python3 scripts/validate_site.py
+      - name: Gate — live sitemap and search-index links (t_7d64af0d/t_6a582c2d)
+        # Proves deployed URLs answer 200; temporary-tree mutations must name
+        # the dead search-index slug or sitemap URL and fail non-zero.
+        run: python3 scripts/test_validate_site_live.py
       - name: Gate — draft-leak regression guards (t_b76643d1)
         # grenzg draft-leak saga had three untested guard patches; this suite
         # (noindex / status:pending / untracked in mksitemap + gen_latest)

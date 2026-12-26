@@ -17,6 +17,10 @@ Checks per page (root DE + en/ fr/ it/):
      all resolving inside the page's own language dir, no cross-language hrefs
 """
 import re, glob, os, sys
+from concurrent.futures import ThreadPoolExecutor
+from time import sleep
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPECT_LANG = {'': 'de', 'kanton': 'de', 'en': 'en', 'fr': 'fr-CH', 'it': 'it-CH'}
@@ -298,6 +302,58 @@ if _entries is not None:
             len(_entries), sum(len(_v) for _v in _sitemap.values())))
     except Exception as _scope_exc:
         problems.append(f'search-index: scope gate failed: {_scope_exc!r}')
+
+# 12. Live-link gates (t_7d64af0d / t_6a582c2d). Local file existence does not
+# prove that the deployed URL answers 200; check every current sitemap URL and
+# every search-index entry against the public site. Bounded concurrency keeps
+# the 360-page gate practical in CI.
+def _url_status(url):
+    result = 'network error'
+    for attempt in range(3):
+        try:
+            request = Request(
+                url,
+                headers={'User-Agent': 'Mozilla/5.0 (compatible; validate_site/1.0)'},
+                method='GET',
+            )
+            with urlopen(request, timeout=12) as response:
+                return response.status
+        except HTTPError as exc:
+            result = exc.code
+            if exc.code not in (429, 500, 502, 503, 504):
+                return exc.code
+        except Exception as exc:
+            result = f'{type(exc).__name__}: {exc}'
+        if attempt < 2:
+            sleep(0.5 * (attempt + 1))
+    return result
+
+
+def _check_live_urls(label, urls):
+    urls = sorted(set(urls))
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        results = list(pool.map(_url_status, urls))
+    failed = [(url, result) for url, result in zip(urls, results) if result != 200]
+    print(f'{label} live gate: {len(urls) - len(failed)}/{len(urls)} urls returned 200')
+    for url, result in failed:
+        problems.append(f'{label} live: {url} returned {result}')
+
+
+_sitemap_live_urls = []
+for _lg in SEARCH_LANGS:
+    _txt = open(os.path.join(REPO, f'sitemap-{_lg}.xml'), encoding='utf-8').read()
+    _sitemap_live_urls += re.findall(r'<loc>(.*?)</loc>', _txt)
+_check_live_urls('sitemap', _sitemap_live_urls)
+
+if _entries is not None:
+    _search_live_urls = []
+    for _e in _entries:
+        _lg, _slug = _e.get('l'), _e.get('s')
+        if _lg in SEARCH_PRE and _slug and '/' not in _slug:
+            _search_live_urls.append(SEARCH_PRE[_lg] + _slug)
+    _check_live_urls('search-index', [
+        (SEARCH_BASE + _rel) for _rel in _search_live_urls
+    ])
 
 print(f'checked {len(files)} pages')
 if problems:
