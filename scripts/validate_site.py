@@ -20,6 +20,7 @@ import re, glob, os, sys
 from concurrent.futures import ThreadPoolExecutor
 from time import sleep
 from urllib.error import HTTPError
+from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -95,6 +96,37 @@ for f in files:
             t = os.path.normpath(os.path.join(d, path))
         if not os.path.exists(t):
             problems.append(f'{f}: broken link -> {href}')
+
+# 7b. Local asset-resource coverage (t_b06293a5). src/poster and non-HTML href
+#      values are first-party resources, not page navigation: a missing script,
+#      stylesheet, image, icon or feed can otherwise ship unnoticed. Resolve each
+#      resource against the page, deduplicate aliases (assets/ vs ../assets/),
+#      and name both the affected page and resource when the file is absent.
+asset_resources = set()
+for f in files:
+    d = os.path.dirname(f)
+    s = open(f, encoding='utf-8').read()
+    refs = re.findall(r'\b(?:src|poster)=[\"\']([^\"\']+)', s, re.I)
+    refs += re.findall(r'\bhref=[\"\']([^\"\']+)', s, re.I)
+    for ref in refs:
+        if ref.startswith(('http://', 'https://', '//', 'mailto:', 'tel:', 'data:', '#', 'javascript:')):
+            continue
+        resource_path = unquote(urlsplit(ref).path)
+        if not resource_path or resource_path.endswith('/') \
+                or resource_path.lower().endswith(('.html', '.htm')):
+            continue
+        if resource_path.startswith('/'):
+            target = os.path.normpath(resource_path.lstrip('/'))
+        else:
+            target = os.path.normpath(os.path.join(d, resource_path))
+        if os.path.isdir(target):
+            continue  # language-directory navigation, not an asset resource
+        asset_resources.add(target)
+        if not os.path.isfile(target):
+            problems.append(f'{f}: broken local resource -> {ref} (resolved {target})')
+if not asset_resources:
+    problems.append('asset-resource gate: no local resources found')
+print(f'asset-resource gate: {len(asset_resources)} unique local resources across {len(files)} pages checked')
 
 # 8. RELATED block well-formedness (t_b74df8d0, CTO 2026-10-16):
 #    multilingual related blocks are the site rule — every page that carries
@@ -424,6 +456,9 @@ if _entries is not None:
             _search_live_urls.append(SEARCH_PRE[_lg] + _slug)
     _check_live_urls('search-index', [
         (SEARCH_BASE + _rel) for _rel in _search_live_urls
+    ])
+    _check_live_urls('asset-resource', [
+        BASE + '/' + resource for resource in sorted(asset_resources)
     ])
 
 # 14. Sitemap integrity gate (t_e0d24f0c / t_05df1c79): the four per-language
