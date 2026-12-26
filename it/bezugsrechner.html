@@ -49,7 +49,7 @@
 <div class="container">
 <section class="section">
   <form id="br-form" class="calc-form">
-    <label>Prestazione in capitale (CHF)<input type="text" name="amount" inputmode="numeric" placeholder="200000" required></label>
+    <label>Prestazione in capitale (CHF)<input type="number" name="amount" inputmode="numeric" step="1" min="0" placeholder="200000" required></label>
     <label>Numero di prelievi<select name="n"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
     <label>Cantone<select name="canton"><option value="ZH" selected>Zürich</option><option value="BE">Bern</option><option value="LU">Luzern</option><option value="UR">Uri</option><option value="SZ">Schwyz</option><option value="OW">Obwalden</option><option value="NW">Nidwalden</option><option value="GL">Glarus</option><option value="ZG">Zug</option><option value="FR">Freiburg</option><option value="SO">Solothurn</option><option value="BS">Basel-Stadt</option><option value="BL">Basel-Landschaft</option><option value="SH">Schaffhausen</option><option value="AR">Appenzell A.Rh.</option><option value="AI">Appenzell I.Rh.</option><option value="SG">St. Gallen</option><option value="GR">Graubünden</option><option value="AG">Aargau</option><option value="TG">Thurgau</option><option value="TI">Tessin</option><option value="VD">Waadt</option><option value="VS">Wallis</option><option value="NE">Neuenburg</option><option value="GE">Genf</option><option value="JU">Jura</option></select></label>
     <button type="submit" class="btn">Calcolare l'imposta</button>
@@ -86,7 +86,15 @@
 <script defer src="../assets/endpoint.js"></script>
 <script defer src="../assets/track.js"></script>
 <script defer src="../assets/app.js?v=4"></script>
-<script>(function(){ function boot(){
+<script>
+function parseWholeAmount(value) {
+  var text = String(value).trim();
+  if (text === '') return null;
+  var n = Number(text);
+  if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0) return null;
+  return n;
+}
+(function(){ function boot(){
   var form=document.getElementById('br-form'), out=document.getElementById('br-out');
   function fmt(n){return 'CHF '+Math.round(n).toLocaleString('de-CH');}
   function T(k){return (window.BR_I18N||{})[k]||k;}
@@ -99,7 +107,8 @@
   }
   form.addEventListener('submit', function(ev){
     ev.preventDefault();
-    var amt = parseInt(form.amount.value.replace(/[^0-9]/g,''),10)||0;
+    var amt = parseWholeAmount(form.amount.value);
+    if(amt===null){ out.innerHTML='<p class="a3-err">'+T('err')+'</p>'; return; }
     var n = parseInt(form.n.value,10)||1;
     var cant = form.canton.value;
     if(amt < 1000){ out.innerHTML='<p class="a3-err">'+T('err')+'</p>'; return; }

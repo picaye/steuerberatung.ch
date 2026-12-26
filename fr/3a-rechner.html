@@ -57,11 +57,11 @@
 </div>
 <div class="form-field">
 <label for="a3-inc">Revenu imposable (CHF)</label>
-<input type="text" id="a3-inc" name="income" value="95000" inputmode="numeric">
+<input type="number" id="a3-inc" name="income" value="95000" inputmode="numeric" step="1" min="0">
 </div>
 <div class="form-field">
 <label for="a3-fort">Fortune imposable (CHF)</label>
-<input type="text" id="a3-fort" name="fortune" value="80000" inputmode="numeric">
+<input type="number" id="a3-fort" name="fortune" value="80000" inputmode="numeric" step="1" min="0">
 </div>
 </div>
 <div class="form-row">
@@ -71,7 +71,7 @@
 </div>
 <div class="form-field">
 <label for="a3-contrib">Versement 3a</label>
-<input type="text" id="a3-contrib" name="contrib" value="7258" inputmode="numeric">
+<input type="number" id="a3-contrib" name="contrib" value="7258" inputmode="numeric" step="1" min="0">
 <p class="muted">Maximum avec caisse de pension : 7 258 fr. · sans caisse de pension : 36 288 fr.</p>
 </div>
 </div>
@@ -101,10 +101,17 @@
     </div>
   </div>
 </footer>
-<script>window.A3_I18N={frmt:"CHF "};</script>
+<script>window.A3_I18N={"frmt":"CHF ","err":"Veuillez saisir un montant valide sous forme de nombre entier."};</script>
 <script defer src="../assets/locations.js?v=3"></script>
 <script defer src="../assets/endpoint.js"></script>
 <script>
+function parseWholeAmount(value) {
+  var text = String(value).trim();
+  if (text === '') return null;
+  var n = Number(text);
+  if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0) return null;
+  return n;
+}
 (function(){ function boot(){
   var form=document.getElementById('a3-form'), out=document.getElementById('a3-out');
   var locInput=document.getElementById('a3-loc'), list=document.getElementById('a3-loc-list');
@@ -128,11 +135,13 @@
     e.preventDefault();
     var loc=sel||all().filter(function(l){return norm(l.city)===norm(locInput.value.trim());})[0];
     if(!loc){out.innerHTML='<p class="a3-err">'+T('err')+'</p>';return;}
-    var inc=Math.max(0,parseInt(form.income.value.replace(/[^0-9]/g,''),10)||0);
-    var fort=Math.max(0,parseInt(form.fortune.value.replace(/[^0-9]/g,''),10)||0);
+    var inc=parseWholeAmount(form.income.value);
+    var fort=parseWholeAmount(form.fortune.value);
+    var contrib=parseWholeAmount(form.contrib.value);
+    if(inc===null||fort===null||contrib===null){out.innerHTML='<p class="a3-err">'+T('err')+'</p>';return;}
     var pk=form.pension.value==='with';
     var max=pk?7258:Math.min(36288,Math.round(inc*0.2));
-    var contrib=Math.min(max,Math.max(0,parseInt(form.contrib.value.replace(/[^0-9]/g,''),10)||max));
+    contrib=Math.min(max,contrib);
     var ep=window.LEAD_ENDPOINT||'';
     function call(taxable){return fetch(ep.replace(/\/$/,'')+'/api/tax',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({year:2026,loc:loc.id,rel:1,confession:'NONE',children:[],taxable:taxable,fortune:fort})}).then(function(r){if(!r.ok)throw 0;return r.json();});}
     var base=Math.max(0,inc-contrib);
