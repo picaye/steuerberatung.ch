@@ -2,8 +2,10 @@
 """Generate /llms.txt from published Article pages and their canonical URLs."""
 from __future__ import annotations
 
+import argparse
 import html
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,11 +74,28 @@ def render(rows):
     return "\n".join(lines) + "\n"
 
 
-def main() -> None:
-    output = render(records())
-    (ROOT / "llms.txt").write_text(output, encoding="utf-8")
-    print(f"llms.txt: {len(records())} guide links, four locales")
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--output",
+        default=ROOT / "llms.txt",
+        help="write the generated catalogue here (default: repository llms.txt)",
+    )
+    args = parser.parse_args(argv)
+    rows = records()
+    output = render(rows)
+    destination = Path(args.output)
+    try:
+        if destination.is_absolute():
+            destination.write_text(output, encoding="utf-8")
+        else:
+            (ROOT / args.output).write_text(output, encoding="utf-8")
+    except OSError as exc:
+        print(f"llms.txt: cannot write {destination}: {exc}", file=sys.stderr)
+        return 2
+    print(f"llms.txt: {len(rows)} guide links, four locales -> {destination}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

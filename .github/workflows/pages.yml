@@ -170,7 +170,7 @@ jobs:
           # every ping is accepted (HTTP 200) yet silently dropped at the
           # keyLocation check. It survived earlier deploys only as a
           # leftover artifact; a clean publish deleted it (t_32a2a8c3).
-          cp sitemap.xml sitemap-*.xml *.txt dist/
+          cp sitemap.xml sitemap-*.xml feeds.xml atom.xml _headers *.txt dist/
           cp favicon.ico llms.txt dist/
       - name: Fail if a language mirror is incomplete
         run: |
@@ -286,6 +286,24 @@ jobs:
           [ "$fail" -eq 0 ] || exit 1
       - name: Gate — article JSON-LD, skip links, favicon and llms discovery (t_a8ac6d2a/t_f890e498/t_5a4599aa/t_d092e498)
         run: python3 scripts/test_site_assets.py
+      - name: Gate — guide print stylesheet (t_a9a149c4)
+        run: python3 scripts/test_print_styles.py
+      - name: Gate — RSS/Atom feeds and discovery (t_bcb3ec0a)
+        run: |
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          python3 scripts/test_feeds.py
+          python3 scripts/gen_feeds.py --output-dir "$tmp"
+          cmp -u feeds.xml "$tmp/feeds.xml"
+          cmp -u atom.xml "$tmp/atom.xml"
+      - name: Gate — Content-Security-Policy headers (t_55c0759f)
+        run: python3 scripts/test_security_headers.py
+      - name: Gate — llms.txt catalogue drift (t_f99c4c82)
+        run: |
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          python3 scripts/gen_llms.py --output "$tmp"
+          diff -u llms.txt "$tmp"
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

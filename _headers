@@ -1,0 +1,2 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://lead.steuerberatung.ch; connect-src 'self' https://lead.steuerberatung.ch; form-action 'self' https://lead.steuerberatung.ch; frame-ancestors 'none'; object-src 'none'; base-uri 'self'

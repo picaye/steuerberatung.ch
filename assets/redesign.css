@@ -299,3 +299,17 @@ a { color: var(--brand-600); }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- print (t_a9a149c4) ---------- */
+@page { margin: 18mm; }
+@media print {
+  .site-header, .site-footer, .main-nav, .nav-toggle, .skip-link,
+  .toc, .related-section, .lead-cta, .cta-mid, .hero { display: none !important; }
+  body { background: #fff; color: #000; font-size: 12pt; line-height: 1.5; }
+  main { display: block; }
+  .page-head { padding: 0 0 12pt; }
+  .section { padding: 12pt 0; }
+  a { color: #000; text-decoration: none; }
+  h1, h2, h3 { break-after: avoid; }
+  pre, code, blockquote, .card { break-inside: avoid; }
+}
