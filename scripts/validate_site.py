@@ -169,7 +169,7 @@ try:
         head_ts = int(_r.stdout.strip())
         _lmods = []
         for _p in ['sitemap.xml', 'sitemap-de.xml', 'sitemap-en.xml',
-                   'sitemap-fr.xml', 'sitemap-it.xml', 'sitemap-kanton.xml']:
+                   'sitemap-fr.xml', 'sitemap-it.xml']:
             if os.path.exists(os.path.join(REPO, _p)):
                 _lmods += re.findall(r'<lastmod>([^<]+)</lastmod>',
                                      open(os.path.join(REPO, _p),
