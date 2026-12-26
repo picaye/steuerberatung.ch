@@ -89,7 +89,7 @@ for f in files:
     rel = os.path.relpath(f, BASE)
     top = rel.split("/")[0] if "/" in rel else "de"
     lang = top if top in ("en", "fr", "it") else "de"
-    if rel.endswith("/index.html"):
+    if rel == "index.html" or rel.endswith("/index.html"):
         path = "/" if rel == "index.html" else "/" + os.path.dirname(rel) + "/"
     else:
         path = "/" + rel
