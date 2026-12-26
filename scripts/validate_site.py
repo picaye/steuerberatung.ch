@@ -329,14 +329,14 @@ else:
 # prove that the deployed URL answers 200; check every current sitemap URL and
 # every search-index entry against the public site. Bounded concurrency keeps
 # the 360-page gate practical in CI.
-def _url_status(url):
+def _url_status(url, method='GET'):
     result = 'network error'
     for attempt in range(3):
         try:
             request = Request(
                 url,
                 headers={'User-Agent': 'Mozilla/5.0 (compatible; validate_site/1.0)'},
-                method='GET',
+                method=method,
             )
             with urlopen(request, timeout=12) as response:
                 return response.status
@@ -351,10 +351,10 @@ def _url_status(url):
     return result
 
 
-def _check_live_urls(label, urls):
+def _check_live_urls(label, urls, method='GET'):
     urls = sorted(set(urls))
     with ThreadPoolExecutor(max_workers=12) as pool:
-        results = list(pool.map(_url_status, urls))
+        results = list(pool.map(lambda url: _url_status(url, method), urls))
     failed = [(url, result) for url, result in zip(urls, results) if result != 200]
     print(f'{label} live gate: {len(urls) - len(failed)}/{len(urls)} urls returned 200')
     for url, result in failed:
@@ -376,6 +376,24 @@ if _entries is not None:
     _check_live_urls('search-index', [
         (SEARCH_BASE + _rel) for _rel in _search_live_urls
     ])
+
+# 14. Sitemap integrity gate (t_e0d24f0c / t_05df1c79): the four per-language
+#     sitemaps must not repeat a loc, and every distinct loc must answer HEAD
+#     with 200. The section-13 GET gate proves the deployed pages; this gate
+#     locks the sitemap inventory itself and the HEAD contract requested by
+#     t_e0d24f0c. Duplicate entries are counted before de-duplication so a
+#     repeated loc cannot disappear into a set.
+import collections
+_sitemap_counts = collections.Counter()
+for _lg in SEARCH_LANGS:
+    _txt = open(os.path.join(REPO, f'sitemap-{_lg}.xml'), encoding='utf-8').read()
+    _sitemap_counts.update(re.findall(r'<loc>(.*?)</loc>', _txt))
+for _loc, _count in sorted(_sitemap_counts.items()):
+    if _count > 1:
+        problems.append(f'sitemap integrity: duplicate loc {_loc} occurs {_count} times across de/en/fr/it')
+print('sitemap integrity gate: {} unique locs, {} total entries across de/en/fr/it'.format(
+    len(_sitemap_counts), sum(_sitemap_counts.values())))
+_check_live_urls('sitemap integrity HEAD', list(_sitemap_counts), method='HEAD')
 
 print(f'checked {len(files)} pages')
 if problems:

@@ -47,6 +47,9 @@ jobs:
         # Proves deployed URLs answer 200; temporary-tree mutations must name
         # the dead search-index slug or sitemap URL and fail non-zero.
         run: python3 scripts/test_validate_site_live.py
+      - name: Gate — sitemap duplicate and HEAD integrity (t_e0d24f0c/t_05df1c79)
+        # Red fixtures prove duplicate and non-200 locs fail, then removal returns clean.
+        run: python3 scripts/test_sitemap_integrity.py
       - name: Gate — draft-leak regression guards (t_b76643d1)
         # grenzg draft-leak saga had three untested guard patches; this suite
         # (noindex / status:pending / untracked in mksitemap + gen_latest)
