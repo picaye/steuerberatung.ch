@@ -52,7 +52,7 @@ class LlmsDriftTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             text = generated.read_text(encoding="utf-8")
             sections = re.split(r"(?m)^## ", text)[1:]
-            self.assertEqual(len(sections), 4)
+            self.assertEqual(len(sections), 5)  # 4 locale sections + Tools
             for lang, prefix in (("DE", ""), ("EN", "en/"), ("FR", "fr/"), ("IT", "it/")):
                 with self.subTest(lang=lang):
                     self.assertTrue(sections[("DE", "EN", "FR", "IT").index(lang)].startswith(f"{lang} (51 guides)\n"))
@@ -61,6 +61,31 @@ class LlmsDriftTest(unittest.TestCase):
                 self.assertEqual(len(links), 51)
                 for url in links:
                     self.assertTrue(url.startswith(f"https://steuerberatung.ch/{prefix}"), url)
+
+
+class LlmsToolsTest(unittest.TestCase):
+    """t_1c0ea163: calculators + feeds must stay in the generated catalogue."""
+
+    def test_tools_section_links_calculators_and_feeds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            generated = Path(tmp) / "llms.txt"
+            result = subprocess.run(
+                [sys.executable, str(GENERATOR), "--output", str(generated)],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = generated.read_text(encoding="utf-8")
+            sections = re.split(r"(?m)^## ", text)[1:]
+            tools = [sec for sec in sections if sec.startswith("Tools\n")]
+            self.assertEqual(len(tools), 1, "missing ## Tools section")
+            for url in ("https://steuerberatung.ch/3a-rechner.html",
+                        "https://steuerberatung.ch/bezugsrechner.html",
+                        "https://steuerberatung.ch/rechner.html",
+                        "https://steuerberatung.ch/feeds.xml",
+                        "https://steuerberatung.ch/atom.xml"):
+                self.assertIn(url, tools[0], url)
 
 
 if __name__ == "__main__":

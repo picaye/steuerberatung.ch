@@ -62,6 +62,12 @@ for f in files:
     hl = s.count('hreflang=')
     if hl != 5:
         problems.append(f'{f}: hreflang count={hl} want=5')
+    # t_36700883: the locale VALUES matter, not just the count -- a bare
+    # hreflang="de" alongside four correct alternates used to pass.
+    _hl_values = sorted(re.findall(r'hreflang="([^"]+)"', s))
+    if _hl_values != sorted(('de-CH', 'en', 'fr-CH', 'it-CH', 'x-default')):
+        problems.append(
+            f'{f}: hreflang values={_hl_values} want=de-CH/en/fr-CH/it-CH/x-default')
 
     canon = re.search(r'<link rel="canonical" href="([^"]+)"', s)
     if not canon:

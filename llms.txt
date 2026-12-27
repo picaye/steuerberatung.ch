@@ -218,3 +218,14 @@ This catalogue is generated from the published Article pages and their canonical
 - [Prestazioni ponte: la rete AHV per i disoccupati over 60](https://steuerberatung.ch/it/ueberbrueckungsleistungen-ahv-fruehpensionierung.html)
 - [Imposta preventiva 2023: i rimborsi prescrivono il 31 dicembre 2026](https://steuerberatung.ch/it/verrechnungssteuer-rueckerstattungsfrist-ablauf.html)
 - [Imposta preventiva del 35 %: il rimborso di dividendi e interessi](https://steuerberatung.ch/it/verrechnungssteuer-schweiz-35-prozent.html)
+
+## Tools
+
+Interactive calculators (lead capture), available in all four locales:
+- [3a-rechner](https://steuerberatung.ch/3a-rechner.html)
+- [Bezugsrechner](https://steuerberatung.ch/bezugsrechner.html)
+- [Steuerrechner](https://steuerberatung.ch/rechner.html)
+
+Feeds:
+- [RSS](https://steuerberatung.ch/feeds.xml)
+- [Atom](https://steuerberatung.ch/atom.xml)

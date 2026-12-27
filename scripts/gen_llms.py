@@ -70,6 +70,17 @@ def render(rows):
             safe_title = re.sub(r"([\\[\]])", r"\\\1", title)
             lines.append(f"- [{safe_title}]({url})")
         lines.append("")
+    lines.append("## Tools")
+    lines.append("")
+    lines.append("Interactive calculators (lead capture), available in all four locales:")
+    lines.append("- [3a-rechner](https://steuerberatung.ch/3a-rechner.html)")
+    lines.append("- [Bezugsrechner](https://steuerberatung.ch/bezugsrechner.html)")
+    lines.append("- [Steuerrechner](https://steuerberatung.ch/rechner.html)")
+    lines.append("")
+    lines.append("Feeds:")
+    lines.append("- [RSS](https://steuerberatung.ch/feeds.xml)")
+    lines.append("- [Atom](https://steuerberatung.ch/atom.xml)")
+    lines.append("")
     while lines and lines[-1] == "":
         lines.pop()
     return "\n".join(lines) + "\n"
