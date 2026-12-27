@@ -2,6 +2,7 @@ import http.client
 import json
 import threading
 import unittest
+from unittest import mock
 
 import lead_server
 
@@ -20,16 +21,19 @@ class InvalidLocationTest(unittest.TestCase):
         cls.server.server_close()
         cls.thread.join()
 
-    def post_tax(self, payload):
+    def post_tax(self, payload, origin=None):
         connection = http.client.HTTPConnection(
             "127.0.0.1", self.server.server_address[1], timeout=5
         )
+        headers = {"Content-Type": "application/json"}
+        if origin is not None:
+            headers["Origin"] = origin
         try:
             connection.request(
                 "POST",
                 "/api/tax",
                 body=json.dumps(payload),
-                headers={"Content-Type": "application/json"},
+                headers=headers,
             )
             response = connection.getresponse()
             return response.status, json.loads(response.read().decode())
@@ -38,6 +42,28 @@ class InvalidLocationTest(unittest.TestCase):
 
     def post_loc(self, loc):
         return self.post_tax({"loc": loc})
+
+    def test_cross_origin_tax_post_is_rejected_before_upstream(self):
+        with mock.patch.object(
+            lead_server, "tax_calc", return_value={"ok": True, "total": 10236}
+        ) as tax_calc:
+            status, payload = self.post_tax(
+                {"loc": 430300000}, origin="https://evil.example"
+            )
+        self.assertEqual(status, 403)
+        self.assertEqual(payload, {"error": "request rejected"})
+        tax_calc.assert_not_called()
+
+    def test_allowlisted_tax_post_passes_the_origin_gate(self):
+        with mock.patch.object(
+            lead_server, "tax_calc", return_value={"ok": True, "total": 10236}
+        ) as tax_calc:
+            status, payload = self.post_tax(
+                {"loc": 430300000}, origin="https://steuerberatung.ch"
+            )
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["ok"])
+        tax_calc.assert_called_once()
 
     def test_non_numeric_year_returns_invalid_year(self):
         status, payload = self.post_tax(

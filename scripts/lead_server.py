@@ -773,6 +773,9 @@ class Handler(BaseHTTPRequestHandler):
         except _InvalidInput as exc:
             return self._json(400, {"error": exc.message})
 
+        if not origin_allowed(self.headers.get("Origin")):
+            return self._json(403, {"error": "request rejected"})
+
         ip = client_ip(self.headers, self.client_address[0])
         if self.path == "/api/tax":
             allowed, retry = TAX_IP_LIMITER.allow(ip)
@@ -786,8 +789,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(502, {"error": "upstream",
                                         "detail": str(e)[:120]})
 
-        if not origin_allowed(self.headers.get("Origin")):
-            return self._json(403, {"error": "request rejected"})
         allowed, retry = LEAD_IP_LIMITER.allow(ip)
         if not allowed:
             return self._json(429, {"error": "too many requests"},
