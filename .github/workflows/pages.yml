@@ -175,6 +175,10 @@ jobs:
           # keyLocation check. It survived earlier deploys only as a
           # leftover artifact; a clean publish deleted it (t_32a2a8c3).
           cp sitemap.xml sitemap-*.xml feeds.xml atom.xml _headers *.txt dist/
+          # manifest.webmanifest is a root-level publish target (t_2b6a298b):
+          # the copy step above is an explicit allowlist, so a new root file
+          # must be named here or it silently never reaches the live site.
+          cp manifest.webmanifest dist/
           cp favicon.ico llms.txt dist/
       - name: Fail if a language mirror is incomplete
         run: |
