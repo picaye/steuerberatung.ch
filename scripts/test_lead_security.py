@@ -27,6 +27,7 @@ VALID = {
     "lang": "de",
     "page": "/kontakt.html",
     "company": "",
+    "consent": True,
 }
 
 
@@ -144,6 +145,8 @@ class LeadSecurityTest(unittest.TestCase):
         self.notify_telegram.assert_called_once()
         saved = self.storage.call_args[0][0]
         self.assertEqual(saved["name"], "Anna Muster")
+        self.assertIs(saved["consent"], True)
+        self.assertTrue(saved["consent_ts"].endswith("+00:00"))
         self.assertNotIn("company", saved)  # fixed schema drops the trap field
 
     def test_ip_rate_limit_blocks_sequential_probes(self):

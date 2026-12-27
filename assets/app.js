@@ -9,6 +9,7 @@
       sending: "Wird gesendet …",
       ok: "Vielen Dank! Wir melden uns innert 24 Stunden bei Ihnen.",
       errSend: "Die Anfrage konnte nicht gesendet werden. Bitte schreiben Sie uns an info@steuerberatung.ch.",
+      consent: "Ich stimme der Verarbeitung meiner Angaben gemäss der Datenschutzerklärung zu. *",
       errNoEndpoint: "Das Formular ist derzeit nicht verfügbar. Bitte schreiben Sie uns direkt an info@steuerberatung.ch.",
       mailFallback: "Ihr E-Mail-Programm öffnet sich mit der fertigen Anfrage – bitte nur noch senden.",
       calcNoIncome: "Bitte ein Einkommen eingeben.",
@@ -34,6 +35,7 @@
       sending: "Sending …",
       ok: "Thank you! We will get back to you within 24 hours.",
       errSend: "Your request could not be sent. Please write to info@steuerberatung.ch.",
+      consent: "I agree to the processing of my details in accordance with the privacy policy. *",
       errNoEndpoint: "The form is currently unavailable. Please write to us directly at info@steuerberatung.ch.",
       mailFallback: "Your email client is opening with the enquiry ready — just press send.",
       calcNoIncome: "Please enter an income.",
@@ -59,6 +61,7 @@
       sending: "Envoi en cours …",
       ok: "Merci ! Nous vous répondons dans les 24 heures.",
       errSend: "La demande n'a pas pu être envoyée. Veuillez écrire à info@steuerberatung.ch.",
+      consent: "J'accepte le traitement de mes données conformément à la déclaration de protection des données. *",
       errNoEndpoint: "Le formulaire est actuellement indisponible. Écrivez-nous directement à info@steuerberatung.ch.",
       mailFallback: "Votre logiciel de messagerie s'ouvre avec la demande prête — il ne reste qu'à envoyer.",
       calcNoIncome: "Veuillez saisir un revenu.",
@@ -84,6 +87,7 @@
       sending: "Invio in corso …",
       ok: "Grazie! Rispondiamo entro 24 ore.",
       errSend: "La richiesta non è stata inviata. Scriva a info@steuerberatung.ch.",
+      consent: "Acconsento al trattamento dei miei dati conformemente all'informativa sulla privacy. *",
       errNoEndpoint: "Il modulo non è attualmente disponibile. Ci scriva direttamente a info@steuerberatung.ch.",
       mailFallback: "Si apre il Suo programma di posta con la richiesta pronta — basta inviarla.",
       calcNoIncome: "Inserisca un reddito.",
@@ -139,6 +143,35 @@
       });
   }
   installLeadHoneypots();
+
+  /* Every lead form gets a named, required consent control. Existing contact
+     and advertising checkboxes keep their localized privacy link; generated
+     CTA forms receive the same localized notice and native required validation. */
+  function installLeadConsent() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#lead-form, form.lead-cta-form"), function (form) {
+        var input = form.querySelector("input[name=consent]");
+        if (!input) {
+          input = document.createElement("input");
+          input.type = "checkbox";
+          input.name = "consent";
+          input.value = "true";
+          input.className = "lead-consent-input";
+          var label = document.createElement("label");
+          label.className = "consent lead-consent";
+          label.appendChild(input);
+          label.appendChild(document.createTextNode(T.consent));
+          var anchor = form.querySelector(".lead-cta-row") ||
+            form.querySelector("button[type=submit]");
+          if (anchor) anchor.parentNode.insertBefore(label, anchor);
+          else form.appendChild(label);
+        }
+        input.required = true;
+        input.setAttribute("required", "");
+      });
+  }
+  installLeadConsent();
+
   var form = document.getElementById("lead-form");
   if (form) {
     var status = document.getElementById("form-status");
@@ -163,6 +196,7 @@
         message: form.querySelector("[name=message]").value.trim(),
         lang: docLang,
         page: location.pathname,
+        consent: form.querySelector("[name=consent]").checked,
         company: form.querySelector("[name=company]").value.trim()
       };
       if (!data.name || !data.email) {
@@ -252,7 +286,8 @@
       message: field("message"),
       lang: docLang,
       page: location.pathname,
-      company: field("company")
+      company: field("company"),
+      consent: form.querySelector("[name=consent]").checked
     };
     if (!data.name || !data.email) { say("err", T.errRequired); return; }
     var btn = form.querySelector("button[type=submit]");

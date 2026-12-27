@@ -462,6 +462,9 @@ def validate_lead(data):
         raise _InvalidInput("message must contain a real enquiry")
     if lang not in ("de", "en", "fr", "it"):
         raise _InvalidInput("bad language")
+    if data.get("consent") is not True:
+        raise _InvalidInput("consent required")
+    consent_ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
     return {
         "name": name,
         "email": email,
@@ -470,6 +473,8 @@ def validate_lead(data):
         "message": message,
         "lang": lang,
         "page": page,
+        "consent": True,
+        "consent_ts": consent_ts,
     }
 
 
