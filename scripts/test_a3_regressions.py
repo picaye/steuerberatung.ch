@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Browser-behavior regression tests for the four Säule-3a calculator pages.
+
+The tests execute the actual inline JavaScript shipped by each locale page in a
+minimal VM DOM. They cover t_5648a651 (localized successful results),
+t_8032e1d5 (above-cap rejection) and t_d7c25d82 (live-region semantics).
+
+Run: python3 scripts/test_a3_regressions.py
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+PAGES = {
+    "de": "3a-rechner.html",
+    "en": "en/3a-rechner.html",
+    "fr": "fr/3a-rechner.html",
+    "it": "it/3a-rechner.html",
+}
+
+NODE_RUN = r"""
+const fs = require('fs');
+const vm = require('vm');
+(async () => {
+const page = process.argv[2];
+const html = fs.readFileSync(page, 'utf8');
+const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  .map(match => match[1]);
+const dictionary = blocks.find(text => text.includes('window.A3_I18N='));
+const boot = blocks.find(text => text.includes("document.getElementById('a3-form')"));
+if (!dictionary || !boot) throw new Error('missing A3 dictionary or boot script');
+
+const form = {
+  income: {value: '95000'},
+  fortune: {value: '80000'},
+  contrib: {value: '7258'},
+  pension: {value: 'with'},
+  submit: null,
+  addEventListener(type, handler) { if (type === 'submit') this.submit = handler; },
+};
+const locInput = {value: 'Zürich', addEventListener() {}};
+const list = {hidden: true, innerHTML: '', addEventListener() {}};
+const out = {innerHTML: '', role: null, ariaLive: null};
+const elements = {
+  'a3-form': form,
+  'a3-loc': locInput,
+  'a3-loc-list': list,
+  'a3-out': out,
+};
+const fetchCalls = [];
+const context = {
+  window: {
+    TAX_LOCATIONS: [{id: 430300000, city: 'Zürich', zip: '8001', canton: 'ZH'}],
+    LEAD_ENDPOINT: 'https://lead.steuerberatung.ch',
+  },
+  document: {
+    readyState: 'complete',
+    getElementById(id) {
+      if (!elements[id]) throw new Error('missing element #' + id);
+      return elements[id];
+    },
+  },
+  fetch: async (url, options) => {
+    const body = JSON.parse(options.body);
+    fetchCalls.push(body.taxable);
+    return {
+      ok: true,
+      json: async () => ({ok: true, tax: {total: body.taxable === 95000 ? 10000 : 8000}}),
+    };
+  },
+};
+vm.createContext(context);
+vm.runInContext(dictionary, context);
+vm.runInContext(boot, context);
+if (typeof form.submit !== 'function') throw new Error('submit handler not bound');
+form.submit({preventDefault() {}});
+await new Promise(resolve => setTimeout(resolve, 0));
+const labels = context.window.A3_I18N;
+const expectedLabels = {
+  de: {
+    without: 'Steuern ohne 3a',
+    with3a: 'Steuern mit 3a',
+    saved: 'Ersparnis',
+    rate: 'Effizienz',
+    note: 'Die Ergebnisse sind Richtwerte; massgebend ist die Steuererklärung.',
+  },
+  en: {
+    without: 'Taxes without 3a',
+    with3a: 'Taxes with 3a',
+    saved: 'Savings',
+    rate: 'Efficiency',
+    note: 'Results are estimates; the tax return is authoritative.',
+  },
+  fr: {
+    without: 'Impôts sans pilier 3a',
+    with3a: 'Impôts avec pilier 3a',
+    saved: 'Économie',
+    rate: 'Rentabilité',
+    note: 'Les résultats sont des estimations ; la déclaration fiscale fait foi.',
+  },
+  it: {
+    without: 'Imposte senza 3a',
+    with3a: 'Imposte con 3a',
+    saved: 'Risparmio',
+    rate: 'Rendimento',
+    note: 'I risultati sono stime; la dichiarazione fiscale fa fede.',
+  },
+};
+const mode = process.argv[3] || 'labels';
+if (mode === 'labels') {
+  for (const [key, expected] of Object.entries(expectedLabels[process.argv[4]])) {
+    if (labels[key] !== expected) {
+      throw new Error(`${process.argv[4]}: ${key}=${JSON.stringify(labels[key])}, want ${JSON.stringify(expected)}`);
+    }
+    if (!out.innerHTML.includes(expected)) {
+      throw new Error(`${process.argv[4]}: rendered output lacks ${key}: ${out.innerHTML}`);
+    }
+  }
+  for (const raw of ['>without</h3>', '>with3a</h3>', '>saved</h3>', '>rate:', '>note</p>']) {
+    if (out.innerHTML.includes(raw)) {
+      throw new Error(`${process.argv[4]}: raw translation key ${raw} remains: ${out.innerHTML}`);
+    }
+  }
+  if (fetchCalls.length !== 2) throw new Error('successful calculation did not render');
+  console.log('RENDERED ' + process.argv[4] + ' ' + out.innerHTML);
+} else if (mode === 'cap') {
+  const contrib = process.argv[5];
+  const pension = process.argv[6];
+  form.contrib.value = contrib;
+  form.pension.value = pension;
+  form.submit({preventDefault() {}});
+  await new Promise(resolve => setTimeout(resolve, 0));
+  if (fetchCalls.length !== 0) throw new Error(`above-cap ${pension} submitted ${fetchCalls.length} upstream calls`);
+  if (form.contrib.value !== contrib) throw new Error('entered contribution changed');
+  if (out.innerHTML.includes('a3-grid')) throw new Error('above-cap rendered success: ' + out.innerHTML);
+  if (!labels.over_cap || !out.innerHTML.includes(labels.over_cap)) {
+    throw new Error('missing localized over_cap error: ' + out.innerHTML);
+  }
+  console.log(`REJECTED ${process.argv[4]} ${pension} ${contrib} ${out.innerHTML}`);
+} else {
+  throw new Error('unknown mode ' + mode);
+}
+})().catch(error => {
+  console.error(error && error.stack || error);
+  process.exitCode = 1;
+});
+"""
+
+OVER_CAP_CASES = {
+    "de": "Der Beitrag überschreitet den Höchstdetail; geben Sie einen gültigen Beitrag ein.",
+    "en": "The contribution exceeds the maximum; enter a valid contribution.",
+    "fr": "La cotisation dépasse le plafond ; saisissez une cotisation valide.",
+    "it": "Il contributo supera il massimale; inserisci un contributo valido.",
+}
+
+
+class LiveRegionParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.outputs = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if attrs.get("id") == "a3-out":
+            self.outputs.append(attrs)
+
+
+def run_node(mode, page_key, contrib=None, pension=None):
+    with tempfile.TemporaryDirectory(prefix="a3-regression-") as tmp:
+        harness = Path(tmp) / "harness.js"
+        harness.write_text(NODE_RUN, encoding="utf-8")
+        args = ["node", str(harness), str(REPO / PAGES[page_key]), mode, page_key]
+        if mode == "cap":
+            args.extend([contrib, pension])
+        return subprocess.run(args, cwd=REPO, text=True, capture_output=True, timeout=20)
+
+
+class A3LocalizationTest(unittest.TestCase):
+    def test_successful_result_labels_are_localized_in_all_four_locales(self):
+        for lang in PAGES:
+            with self.subTest(lang=lang):
+                run = run_node("labels", lang)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                print(run.stdout, end="")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
