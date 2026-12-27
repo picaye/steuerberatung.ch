@@ -156,6 +156,7 @@ function serialize(forms) {
         if (child.tag === "input" && child.type === "checkbox") {
           boxes.push({
             name: child.name || child.getAttribute("name"),
+            type: child.type,
             required: child.required || !!child.getAttribute("required"),
             label: labelFor(child),
           });

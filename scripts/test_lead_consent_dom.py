@@ -98,6 +98,31 @@ def duplicate_first_consent(form):
     raise AssertionError("fixture has no consent label to duplicate")
 
 
+def with_newsletter_checkbox(form):
+    consent_label = None
+    for label in descendants(form):
+        if label["tag"] != "label":
+            continue
+        if any(n["tag"] == "input" and n["attrs"].get("type") == "checkbox"
+               for n in descendants(label)):
+            consent_label = label
+            break
+    if consent_label is None:
+        raise AssertionError("fixture has no consent label")
+    newsletter = copy.deepcopy(consent_label)
+    newsletter_inputs = [n for n in descendants(newsletter) if n["tag"] == "input"]
+    newsletter["attrs"]["class"] = "newsletter"
+    newsletter["text"] = "Newsletter"
+    for node in newsletter_inputs:
+        node["attrs"] = {
+            "type": "checkbox", "id": "newsletter", "name": "newsletter",
+            "value": "yes", "class": "newsletter-input",
+        }
+    newsletter["children"] = newsletter_inputs
+    form["children"].append(newsletter)
+    return form
+
+
 def without_policy_links(form):
     for label in [n for n in descendants(form) if n["tag"] == "label"]:
         for child in label["children"]:
@@ -141,6 +166,23 @@ class LeadConsentDomTest(unittest.TestCase):
             with self.subTest(lang=lang):
                 form = duplicate_first_consent(load_forms(page(lang, "kontakt")))
                 self.assert_single_linked_control(self.run_case(lang, form), form)
+
+    def test_newsletter_checkbox_survives_consent_normalization(self):
+        for lang in LOCALES:
+            for kind in ("kontakt", "werbung"):
+                with self.subTest(lang=lang, kind=kind):
+                    form = with_newsletter_checkbox(load_forms(page(lang, kind)))
+                    case = self.run_case(lang, form)
+                    self.assertEqual(len(case["checkboxes"]), 2, case)
+                    consent, newsletter = case["checkboxes"]
+                    self.assertEqual(consent["name"], "consent", case)
+                    self.assertTrue(consent["required"], case)
+                    self.assertEqual(consent["label"]["href"], "datenschutz.html", case)
+                    self.assertTrue(consent["label"]["text"].strip(), case)
+                    self.assertEqual(newsletter["name"], "newsletter", case)
+                    self.assertEqual(newsletter["type"], "checkbox", case)
+                    self.assertFalse(newsletter["required"], case)
+                    self.assertEqual(newsletter["label"]["text"], "Newsletter", case)
 
     def test_missing_policy_link_is_repaired(self):
         for lang in LOCALES:

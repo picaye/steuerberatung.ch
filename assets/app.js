@@ -175,6 +175,13 @@
     input.setAttribute("required", "");
   }
 
+  function isConsentControl(checkbox) {
+    var name = checkbox.name || checkbox.getAttribute("name");
+    if (name === "consent") return true;
+    var label = checkbox.closest("label");
+    return !!label && String(label.className || "").split(/\s+/).indexOf("consent") >= 0;
+  }
+
   function installLeadConsent() {
     Array.prototype.forEach.call(
       document.querySelectorAll("#lead-form, form.lead-cta-form"), function (form) {
@@ -190,6 +197,7 @@
         if (!input) input = checkboxes[0] || null;
         for (i = checkboxes.length - 1; i > 0; i--) {
           var duplicate = checkboxes[i];
+          if (duplicate === input || !isConsentControl(duplicate)) continue;
           var duplicateLabel = duplicate.closest("label");
           if (duplicateLabel && duplicateLabel.parentNode) duplicateLabel.parentNode.removeChild(duplicateLabel);
           else if (duplicate.parentNode) duplicate.parentNode.removeChild(duplicate);
