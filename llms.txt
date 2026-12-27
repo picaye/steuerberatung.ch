@@ -3,7 +3,7 @@
 Multilingual Swiss tax guides published on steuerberatung.ch.
 This catalogue is generated from the published Article pages and their canonical URLs.
 
-## DE (204 guides)
+## DE (51 guides)
 
 - [13. AHV-Rente 2026: Erste Auszahlung im Dezember – Höhe, Ablauf und Steuern](https://steuerberatung.ch/13-ahv-rente-dezember-2026.html)
 - [AHV-Beitragslücken: Rentenkonto prüfen und Lücken innert 5 Jahren nachzahlen](https://steuerberatung.ch/ahv-beitragsluecken-pruefen-nachzahlen.html)
@@ -56,6 +56,9 @@ This catalogue is generated from the published Article pages and their canonical
 - [Überbrückungsleistungen: Der AHV-Rettungsschirm für ausgesteuerte 60+](https://steuerberatung.ch/ueberbrueckungsleistungen-ahv-fruehpensionierung.html)
 - [Verrechnungssteuer 2023: Rückforderung verfällt am 31. Dezember 2026](https://steuerberatung.ch/verrechnungssteuer-rueckerstattungsfrist-ablauf.html)
 - [Verrechnungssteuer 35 %: So holen Sie sich Dividenden und Zinsen zurück](https://steuerberatung.ch/verrechnungssteuer-schweiz-35-prozent.html)
+
+## EN (51 guides)
+
 - [The 13th AHV Pension: First Payment in December 2026 – Amount, Process and Tax](https://steuerberatung.ch/en/13-ahv-rente-dezember-2026.html)
 - [AHV Contribution Gaps: Check Your Pension Account and Pay In Missing Years Within 5 Years](https://steuerberatung.ch/en/ahv-beitragsluecken-pruefen-nachzahlen.html)
 - [AHV 2026: minimum contribution CHF 530 and the contribution scale for self-employed persons](https://steuerberatung.ch/en/ahv-mindestbeitrag-selbststaendige.html)
@@ -107,6 +110,9 @@ This catalogue is generated from the published Article pages and their canonical
 - [Bridging benefits: the AHV safety net for the long-term unemployed over 60](https://steuerberatung.ch/en/ueberbrueckungsleistungen-ahv-fruehpensionierung.html)
 - [Swiss withholding tax 2023: reclaims expire on 31 December 2026](https://steuerberatung.ch/en/verrechnungssteuer-rueckerstattungsfrist-ablauf.html)
 - [Withholding tax 35 %: refund of dividends and interest explained](https://steuerberatung.ch/en/verrechnungssteuer-schweiz-35-prozent.html)
+
+## FR (51 guides)
+
 - [13e rente AVS 2026 : premier versement en décembre – montant, déroulement et impôts](https://steuerberatung.ch/fr/13-ahv-rente-dezember-2026.html)
 - [Lacunes de cotisations AVS : vérifier son compte et rattraper ses cotisations dans les cinq ans](https://steuerberatung.ch/fr/ahv-beitragsluecken-pruefen-nachzahlen.html)
 - [AVS 2026 : cotisation minimale de CHF 530 et barème des indépendants](https://steuerberatung.ch/fr/ahv-mindestbeitrag-selbststaendige.html)
@@ -158,6 +164,9 @@ This catalogue is generated from the published Article pages and their canonical
 - [Prestations-pont : le filet social AHV pour les chômeurs de 60 ans et plus](https://steuerberatung.ch/fr/ueberbrueckungsleistungen-ahv-fruehpensionierung.html)
 - [Impôt anticipé 2023 : les remboursements prescrits au 31 décembre 2026](https://steuerberatung.ch/fr/verrechnungssteuer-rueckerstattungsfrist-ablauf.html)
 - [Impôt anticipé de 35 % : la restitution de vos dividendes et intérêts](https://steuerberatung.ch/fr/verrechnungssteuer-schweiz-35-prozent.html)
+
+## IT (51 guides)
+
 - [13a mensilità AVS 2026: primo versamento a dicembre – importo, svolgimento e imposte](https://steuerberatung.ch/it/13-ahv-rente-dezember-2026.html)
 - [Lacune contributive AVS: il conto da controllare e gli anni versabili entro 5 anni](https://steuerberatung.ch/it/ahv-beitragsluecken-pruefen-nachzahlen.html)
 - [AVS 2026: contributo minimo CHF 530 e scala dei contributi per gli indipendenti](https://steuerberatung.ch/it/ahv-mindestbeitrag-selbststaendige.html)
@@ -209,11 +218,3 @@ This catalogue is generated from the published Article pages and their canonical
 - [Prestazioni ponte: la rete AHV per i disoccupati over 60](https://steuerberatung.ch/it/ueberbrueckungsleistungen-ahv-fruehpensionierung.html)
 - [Imposta preventiva 2023: i rimborsi prescrivono il 31 dicembre 2026](https://steuerberatung.ch/it/verrechnungssteuer-rueckerstattungsfrist-ablauf.html)
 - [Imposta preventiva del 35 %: il rimborso di dividendi e interessi](https://steuerberatung.ch/it/verrechnungssteuer-schweiz-35-prozent.html)
-
-## EN (0 guides)
-
-
-## FR (0 guides)
-
-
-## IT (0 guides)

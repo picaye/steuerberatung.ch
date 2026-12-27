@@ -21,6 +21,7 @@ import gen_latest
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://steuerberatung.ch"
+PUBLISHER = "Steuerberatung.ch"
 RSS_PATH = ROOT / "feeds.xml"
 ATOM_PATH = ROOT / "atom.xml"
 
@@ -60,7 +61,7 @@ def rss_feed(articles: list[dict]) -> str:
         "<channel>",
         "<title>Steuerberatung.ch — Ratgeber</title>",
         f"<link>{SITE}/</link>",
-        "<description>Unabhängige Steuer-Ratgeber für die Schweiz, vier Sprachen.</description>",
+        "<description>Unabhängige Steuer-Ratgeber für die Schweiz auf Deutsch.</description>",
         "<language>de-CH</language>",
         f"<lastBuildDate>{format_datetime(dt.datetime.combine(newest, dt.time(), dt.timezone.utc))}</lastBuildDate>",
     ]
@@ -94,6 +95,7 @@ def atom_feed(articles: list[dict]) -> str:
         f'<link href="{SITE}/atom.xml" rel="self" type="application/atom+xml"/>',
         f"<id>{SITE}/</id>",
         f"<updated>{updated}</updated>",
+        f"<author><name>{PUBLISHER}</name></author>",
     ]
     for article in articles:
         published = dt.datetime.combine(
@@ -106,6 +108,7 @@ def atom_feed(articles: list[dict]) -> str:
             f'<id>{escape(article["url"])}</id>',
             f'<published>{published.isoformat().replace("+00:00", "Z")}</published>',
             f'<updated>{published.isoformat().replace("+00:00", "Z")}</updated>',
+            f"<author><name>{PUBLISHER}</name></author>",
             f'<summary>{escape(article["desc"])}</summary>',
             "</entry>",
         ])

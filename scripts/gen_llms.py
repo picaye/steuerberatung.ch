@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = (("de", ""), ("en", "en/"), ("fr", "fr/"), ("it", "it/"))
+LANG_CODES = tuple(lang for lang, _ in LANGS)
 
 
 def html_files():
@@ -27,7 +28,7 @@ def html_files():
 
 def lang_for(path: Path) -> str:
     parts = path.relative_to(ROOT).parts
-    return parts[0] if parts[0] in LANGS else "de"
+    return parts[0] if parts[0] in LANG_CODES else "de"
 
 
 def records():

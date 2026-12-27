@@ -45,6 +45,27 @@ class FeedTest(unittest.TestCase):
             self.assertTrue(all(node.getElementsByTagName("published")[0].firstChild.data for node in atom_entries))
             feed_updated = atom.getElementsByTagName("updated")[0].firstChild.data
             self.assertRegex(feed_updated, r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+            description = rss.getElementsByTagName("description")[0].firstChild.data
+            self.assertEqual(description, "Unabhängige Steuer-Ratgeber für die Schweiz auf Deutsch.")
+            self.assertNotIn("vier Sprachen", description)
+            feed_nodes = [
+                node for node in atom.childNodes
+                if node.nodeType == node.ELEMENT_NODE and node.tagName == "feed"
+            ]
+            self.assertEqual(len(feed_nodes), 1)
+            feed_authors = [
+                node for node in feed_nodes[0].childNodes
+                if node.nodeType == node.ELEMENT_NODE and node.tagName == "author"
+            ]
+            self.assertEqual(len(feed_authors), 1)
+            self.assertEqual(feed_authors[0].getElementsByTagName("name")[0].firstChild.data, "Steuerberatung.ch")
+            for entry in atom_entries:
+                authors = [
+                    node for node in entry.childNodes
+                    if node.nodeType == node.ELEMENT_NODE and node.tagName == "author"
+                ]
+                self.assertEqual(len(authors), 1)
+                self.assertEqual(authors[0].getElementsByTagName("name")[0].firstChild.data, "Steuerberatung.ch")
 
     def test_feed_discovery_is_in_all_eight_locale_hubs(self) -> None:
         for relative in DISCOVERY_PAGES:
