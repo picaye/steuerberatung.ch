@@ -225,5 +225,17 @@ class A3ContributionCapTest(unittest.TestCase):
                     print(run.stdout, end="")
 
 
+class A3LiveRegionTest(unittest.TestCase):
+    def test_result_and_error_container_is_a_polite_live_region(self):
+        for lang, relative in PAGES.items():
+            with self.subTest(lang=lang):
+                parser = LiveRegionParser()
+                parser.feed((REPO / relative).read_text(encoding="utf-8"))
+                self.assertEqual(len(parser.outputs), 1)
+                attrs = parser.outputs[0]
+                self.assertEqual(attrs.get("role"), "status")
+                self.assertEqual(attrs.get("aria-live"), "polite")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

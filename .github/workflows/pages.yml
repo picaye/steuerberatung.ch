@@ -96,6 +96,11 @@ jobs:
         # invalid, empty and negative amounts. The historical strip-non-digits
         # parser multiplied decimal inputs and turned 1e5 into 15.
         run: python3 scripts/test_calc_inputs.py
+      - name: Gate — Säule-3a rendered behavior and live regions (t_5648a651/t_8032e1d5/t_d7c25d82)
+        # Execute the shipped inline JavaScript in a VM DOM: localized success
+        # labels, above-cap rejection at both pension-mode boundaries, and polite
+        # announcement of results/errors.
+        run: python3 scripts/test_a3_regressions.py
       - name: Gate — agent-artifact gitignore rules (t_8965e490)
         # .hermes-patches-qa/ + journal/ slipped past the older .hermes-patches/
         # rule (fixed by 719f36c0). Agents run ad-hoc `git add -A` in this
