@@ -80,8 +80,14 @@ vm.createContext(context);
 vm.runInContext(dictionary, context);
 vm.runInContext(boot, context);
 if (typeof form.submit !== 'function') throw new Error('submit handler not bound');
-form.submit({preventDefault() {}});
-await new Promise(resolve => setTimeout(resolve, 0));
+const originalSubmit = form.submit;
+let submitCalls = 0;
+form.submit = function(event) { submitCalls += 1; return originalSubmit.call(form, event); };
+const mode = process.argv[3] || 'labels';
+if (mode === 'labels') {
+  form.submit({preventDefault() {}});
+  await new Promise(resolve => setTimeout(resolve, 0));
+}
 const labels = context.window.A3_I18N;
 const expectedLabels = {
   de: {
@@ -113,7 +119,6 @@ const expectedLabels = {
     note: 'I risultati sono stime; la dichiarazione fiscale fa fede.',
   },
 };
-const mode = process.argv[3] || 'labels';
 if (mode === 'labels') {
   for (const [key, expected] of Object.entries(expectedLabels[process.argv[4]])) {
     if (labels[key] !== expected) {
@@ -133,17 +138,26 @@ if (mode === 'labels') {
 } else if (mode === 'cap') {
   const contrib = process.argv[5];
   const pension = process.argv[6];
+  const outcome = process.argv[7];
   form.contrib.value = contrib;
   form.pension.value = pension;
   form.submit({preventDefault() {}});
   await new Promise(resolve => setTimeout(resolve, 0));
-  if (fetchCalls.length !== 0) throw new Error(`above-cap ${pension} submitted ${fetchCalls.length} upstream calls`);
-  if (form.contrib.value !== contrib) throw new Error('entered contribution changed');
-  if (out.innerHTML.includes('a3-grid')) throw new Error('above-cap rendered success: ' + out.innerHTML);
-  if (!labels.over_cap || !out.innerHTML.includes(labels.over_cap)) {
-    throw new Error('missing localized over_cap error: ' + out.innerHTML);
+  if (outcome === 'accept') {
+    if (fetchCalls.length !== 2) throw new Error(`${pension} cap accepted only ${fetchCalls.length} upstream calls; submitCalls=${submitCalls}`);
+    if (!out.innerHTML.includes('a3-grid')) throw new Error('cap boundary rendered an error: ' + out.innerHTML);
+    console.log(`ACCEPTED ${process.argv[4]} ${pension} ${contrib}`);
+  } else if (outcome === 'reject') {
+    if (fetchCalls.length !== 0) throw new Error(`above-cap ${pension} submitted ${fetchCalls.length} upstream calls`);
+    if (form.contrib.value !== contrib) throw new Error('entered contribution changed');
+    if (out.innerHTML.includes('a3-grid')) throw new Error('above-cap rendered success: ' + out.innerHTML);
+    if (!labels.over_cap || !out.innerHTML.includes(labels.over_cap)) {
+      throw new Error('missing localized over_cap error: ' + out.innerHTML);
+    }
+    console.log(`REJECTED ${process.argv[4]} ${pension} ${contrib} ${out.innerHTML}`);
+  } else {
+    throw new Error('unknown cap outcome ' + outcome);
   }
-  console.log(`REJECTED ${process.argv[4]} ${pension} ${contrib} ${out.innerHTML}`);
 } else {
   throw new Error('unknown mode ' + mode);
 }
@@ -172,13 +186,13 @@ class LiveRegionParser(HTMLParser):
             self.outputs.append(attrs)
 
 
-def run_node(mode, page_key, contrib=None, pension=None):
+def run_node(mode, page_key, contrib=None, pension=None, outcome=None):
     with tempfile.TemporaryDirectory(prefix="a3-regression-") as tmp:
         harness = Path(tmp) / "harness.js"
         harness.write_text(NODE_RUN, encoding="utf-8")
         args = ["node", str(harness), str(REPO / PAGES[page_key]), mode, page_key]
         if mode == "cap":
-            args.extend([contrib, pension])
+            args.extend([contrib, pension, outcome])
         return subprocess.run(args, cwd=REPO, text=True, capture_output=True, timeout=20)
 
 
@@ -189,6 +203,26 @@ class A3LocalizationTest(unittest.TestCase):
                 run = run_node("labels", lang)
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
                 print(run.stdout, end="")
+
+
+class A3ContributionCapTest(unittest.TestCase):
+    CASES = (
+        ("with", "7258", "accept"),
+        ("with", "7259", "reject"),
+        ("no", "19000", "accept"),
+        ("no", "19001", "reject"),
+    )
+
+    def test_cap_boundaries_accept_and_above_cap_rejects_in_all_locales(self):
+        for lang in PAGES:
+            for pension, contrib, outcome in self.CASES:
+                key = f"{lang}-{pension}-{contrib}-{outcome}"
+                with self.subTest(key=key):
+                    run = run_node("cap", lang, contrib, pension, outcome)
+                    self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                    if outcome == "reject":
+                        self.assertIn(OVER_CAP_CASES[lang], run.stdout)
+                    print(run.stdout, end="")
 
 
 if __name__ == "__main__":

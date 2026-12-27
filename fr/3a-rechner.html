@@ -102,7 +102,7 @@
     </div>
   </div>
 </footer>
-<script>window.A3_I18N={"frmt":"CHF ","err":"Veuillez saisir un montant valide sous forme de nombre entier.","without":"Impôts sans pilier 3a","with3a":"Impôts avec pilier 3a","saved":"Économie","rate":"Rentabilité","note":"Les résultats sont des estimations ; la déclaration fiscale fait foi."};</script>
+<script>window.A3_I18N={"frmt":"CHF ","err":"Veuillez saisir un montant valide sous forme de nombre entier.","without":"Impôts sans pilier 3a","with3a":"Impôts avec pilier 3a","saved":"Économie","rate":"Rentabilité","note":"Les résultats sont des estimations ; la déclaration fiscale fait foi.","over_cap":"La cotisation dépasse le plafond ; saisissez une cotisation valide."};</script>
 <script defer src="../assets/locations.js?v=3"></script>
 <script defer src="../assets/endpoint.js"></script>
 <script>
@@ -142,7 +142,7 @@ function parseWholeAmount(value) {
     if(inc===null||fort===null||contrib===null){out.innerHTML='<p class="a3-err">'+T('err')+'</p>';return;}
     var pk=form.pension.value==='with';
     var max=pk?7258:Math.min(36288,Math.round(inc*0.2));
-    contrib=Math.min(max,contrib);
+    if(contrib>max){out.innerHTML='<p class="a3-err">'+T('over_cap')+'</p>';return;}
     var ep=window.LEAD_ENDPOINT||'';
     function call(taxable){return fetch(ep.replace(/\/$/,'')+'/api/tax',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({year:2026,loc:loc.id,rel:1,confession:'NONE',children:[],taxable:taxable,fortune:fort})}).then(function(r){if(!r.ok)throw 0;return r.json();});}
     var base=Math.max(0,inc-contrib);
