@@ -10,6 +10,7 @@
       ok: "Vielen Dank! Wir melden uns innert 24 Stunden bei Ihnen.",
       errSend: "Die Anfrage konnte nicht gesendet werden. Bitte schreiben Sie uns an info@steuerberatung.ch.",
       consent: "Ich stimme der Verarbeitung meiner Angaben gemäss der Datenschutzerklärung zu. *",
+      privacyPolicy: "Datenschutzerklärung",
       errNoEndpoint: "Das Formular ist derzeit nicht verfügbar. Bitte schreiben Sie uns direkt an info@steuerberatung.ch.",
       mailFallback: "Ihr E-Mail-Programm öffnet sich mit der fertigen Anfrage – bitte nur noch senden.",
       calcNoIncome: "Bitte ein Einkommen eingeben.",
@@ -36,6 +37,7 @@
       ok: "Thank you! We will get back to you within 24 hours.",
       errSend: "Your request could not be sent. Please write to info@steuerberatung.ch.",
       consent: "I agree to the processing of my details in accordance with the privacy policy. *",
+      privacyPolicy: "privacy policy",
       errNoEndpoint: "The form is currently unavailable. Please write to us directly at info@steuerberatung.ch.",
       mailFallback: "Your email client is opening with the enquiry ready — just press send.",
       calcNoIncome: "Please enter an income.",
@@ -62,6 +64,7 @@
       ok: "Merci ! Nous vous répondons dans les 24 heures.",
       errSend: "La demande n'a pas pu être envoyée. Veuillez écrire à info@steuerberatung.ch.",
       consent: "J'accepte le traitement de mes données conformément à la déclaration de protection des données. *",
+      privacyPolicy: "déclaration de protection des données",
       errNoEndpoint: "Le formulaire est actuellement indisponible. Écrivez-nous directement à info@steuerberatung.ch.",
       mailFallback: "Votre logiciel de messagerie s'ouvre avec la demande prête — il ne reste qu'à envoyer.",
       calcNoIncome: "Veuillez saisir un revenu.",
@@ -88,6 +91,7 @@
       ok: "Grazie! Rispondiamo entro 24 ore.",
       errSend: "La richiesta non è stata inviata. Scriva a info@steuerberatung.ch.",
       consent: "Acconsento al trattamento dei miei dati conformemente all'informativa sulla privacy. *",
+      privacyPolicy: "informativa sulla privacy",
       errNoEndpoint: "Il modulo non è attualmente disponibile. Ci scriva direttamente a info@steuerberatung.ch.",
       mailFallback: "Si apre il Suo programma di posta con la richiesta pronta — basta inviarla.",
       calcNoIncome: "Inserisca un reddito.",
@@ -144,30 +148,69 @@
   }
   installLeadHoneypots();
 
-  /* Every lead form gets a named, required consent control. Existing contact
-     and advertising checkboxes keep their localized privacy link; generated
-     CTA forms receive the same localized notice and native required validation. */
+  /* Every lead form gets exactly one named, required consent control. Reuse an
+     existing checkbox wherever possible so its localized privacy link survives;
+     generated CTA forms receive the same linked notice and native validation. */
+  function ensureConsentNotice(input, form) {
+    var label = input.closest("label");
+    if (!label) {
+      label = document.createElement("label");
+      label.className = "consent lead-consent";
+      if (input.parentNode) input.parentNode.insertBefore(label, input);
+      else form.appendChild(label);
+      label.appendChild(input);
+    }
+    var anchor = label.querySelector("a");
+    if (!anchor) {
+      anchor = document.createElement("a");
+      anchor.setAttribute("href", "datenschutz.html");
+      anchor.textContent = T.privacyPolicy;
+      label.appendChild(anchor);
+    }
+    input.name = "consent";
+    input.setAttribute("name", "consent");
+    input.value = "true";
+    input.className = "lead-consent-input";
+    input.required = true;
+    input.setAttribute("required", "");
+  }
+
   function installLeadConsent() {
     Array.prototype.forEach.call(
       document.querySelectorAll("#lead-form, form.lead-cta-form"), function (form) {
-        var input = form.querySelector("input[name=consent]");
+        var checkboxes = form.querySelectorAll("input[type=checkbox]");
+        var input = null;
+        var i;
+        for (i = 0; i < checkboxes.length; i++) {
+          if (checkboxes[i].name === "consent" || checkboxes[i].getAttribute("name") === "consent") {
+            input = checkboxes[i];
+            break;
+          }
+        }
+        if (!input) input = checkboxes[0] || null;
+        for (i = checkboxes.length - 1; i > 0; i--) {
+          var duplicate = checkboxes[i];
+          var duplicateLabel = duplicate.closest("label");
+          if (duplicateLabel && duplicateLabel.parentNode) duplicateLabel.parentNode.removeChild(duplicateLabel);
+          else if (duplicate.parentNode) duplicate.parentNode.removeChild(duplicate);
+        }
         if (!input) {
           input = document.createElement("input");
           input.type = "checkbox";
-          input.name = "consent";
           input.value = "true";
-          input.className = "lead-consent-input";
+          var anchor = form.querySelector(".lead-cta-row") || form.querySelector("button[type=submit]");
           var label = document.createElement("label");
           label.className = "consent lead-consent";
           label.appendChild(input);
           label.appendChild(document.createTextNode(T.consent));
-          var anchor = form.querySelector(".lead-cta-row") ||
-            form.querySelector("button[type=submit]");
+          var policy = document.createElement("a");
+          policy.setAttribute("href", "datenschutz.html");
+          policy.textContent = T.privacyPolicy;
+          label.appendChild(policy);
           if (anchor) anchor.parentNode.insertBefore(label, anchor);
           else form.appendChild(label);
         }
-        input.required = true;
-        input.setAttribute("required", "");
+        ensureConsentNotice(input, form);
       });
   }
   installLeadConsent();

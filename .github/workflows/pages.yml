@@ -72,6 +72,8 @@ jobs:
         run: python3 scripts/test_lead_security.py
       - name: Gate — lead consent evidence (t_f20bcbd3)
         run: python3 scripts/test_lead_consent.py
+      - name: Gate — lead consent DOM controls (t_89d081e5)
+        run: python3 scripts/test_lead_consent_dom.py
       - name: Gate — tax API numeric-input validation (t_7c2e2d62/t_0df3db02/t_0abf6a33)
         # The 2026-12-26 live probes found fractional (85000.5), boolean
         # (taxable=true), empty (taxable="" / children={} / confession=[]) and
