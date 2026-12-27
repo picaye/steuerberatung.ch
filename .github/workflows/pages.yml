@@ -314,6 +314,8 @@ jobs:
           diff -u llms.txt "$tmp"
       - name: Gate — nested-path 404 assets and recovery links (t_1b03db21)
         run: python3 scripts/test_404_nested.py
+      - name: Gate — web app manifest publish (t_2b6a298b)
+        run: python3 scripts/test_manifest.py
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
