@@ -23,6 +23,7 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Zum Hauptinhalt springen</a>
+<noscript><style>.lead-cta[hidden]{display:block}</style></noscript>
 <header class="site-header">
   <div class="container header-inner">
     <a class="logo" href="index.html"><img class="logo-img" src="assets/logo.svg" alt="steuerberatung.ch Logo" width="32" height="32" aria-hidden="true"><span class="logo-text">steuerberatung<span class="accent">.ch</span></span></a>
@@ -80,6 +81,16 @@
 <button class="btn" type="submit">Ersparnis berechnen</button>
 </form>
 <div id="a3-out" role="status" aria-live="polite"></div>
+<div id="a3-cta" class="cta-mid lead-cta" hidden>
+<div class="lead-cta-copy"><strong>3a-Vorsorge optimal prüfen?</strong> Eine <a href="partner-pruefung.html">geprüfte Fachperson</a> prüft Ihre Beiträge, Steuerersparnis und Grenzsteuersatz in Ihrer persönlichen Situation – nicht nur die Platzierung.</div>
+<form class="lead-cta-form" data-situation="Säule 3a">
+<noscript class="noscript-fallback"><p>JavaScript ist für diesen Rechner erforderlich. Ohne JavaScript gibt es eine <a href="kontakt.html">Kontaktseite</a> als Alternative.</p></noscript>
+<div class="lead-cta-fields"><input name="name" aria-label="Name" placeholder="Name *" autocomplete="name" required maxlength="200"><input name="email" type="email" aria-label="E-Mail" placeholder="E-Mail *" autocomplete="email" required maxlength="200"></div>
+<textarea name="message" rows="2" aria-label="Kurz Ihre Situation (optional)" placeholder="Kurz Ihre Situation (optional)" maxlength="2000"></textarea>
+<div class="lead-cta-row"><button type="submit" class="btn btn-primary">Unverbindlich anfragen</button><a class="lead-cta-alt" href="kontakt.html">Oder: Kontaktformular →</a></div>
+<p class="form-status" role="status" aria-live="polite"></p>
+</form>
+</div>
 <p class="muted"><a href="rechner.html">Erst Steuerlast komplett sehen? Zum grossen Steuerrechner →</a></p>
 </section>
 <section class="section"><h3>Zahlt sich der Maximalbetrag aus?</h3><p>Bei einem Grenzsteuersatz von 30 % sparen Sie auf 7'258 Fr. Beitrag rund 2'180 Fr. Steuern pro Jahr – über 30 Jahre Anlagezeit plus Zinseszins ist das der wirksamste Sparhebel der Schweiz.</p>
@@ -106,6 +117,7 @@
 <script>window.A3_I18N={"frmt":"CHF ","err":"Bitte gültigen Betrag als ganze Zahl eingeben.","without":"Steuern ohne 3a","with3a":"Steuern mit 3a","saved":"Ersparnis","rate":"Effizienz","note":"Die Ergebnisse sind Richtwerte; massgebend ist die Steuererklärung.","over_cap":"Der Beitrag überschreitet den Höchstdetail; geben Sie einen gültigen Beitrag ein."};</script>
 <script defer src="assets/locations.js?v=3"></script>
 <script defer src="assets/endpoint.js"></script>
+<script defer src="assets/app.js?v=5"></script>
 <script>
 function parseWholeAmount(value) {
   var text = String(value).trim();
@@ -156,6 +168,7 @@ function parseWholeAmount(value) {
         +'<div class="a3-card"><h3>'+T('with3a')+'</h3><p class="a3-num">'+fmt(t1)+'</p></div>'
         +'<div class="a3-card a3-hi"><h3>'+T('saved')+'</h3><p class="a3-num">'+fmt(save)+'</p><p class="muted">'+T('rate')+': '+rate.toFixed(1)+' %</p></div>'
         +'</div><p class="muted">'+T('note')+'</p>';
+    var cta=document.getElementById('a3-cta'); if(cta){cta.hidden=false;}
     }).catch(function(){out.innerHTML='<p class="a3-err">'+T('err')+'</p>';});
   });
 } if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", boot); } else { boot(); }  })();</script>

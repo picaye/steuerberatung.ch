@@ -18,6 +18,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HARNESS = ROOT / "scripts" / "lead_consent_dom_harness.js"
 LOCALES = ("de", "en", "fr", "it")
+A3_SITUATIONS = {
+    "de": "Säule 3a",
+    "en": "Pillar 3a",
+    "fr": "Pilier 3a",
+    "it": "Pilastro 3a",
+}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -84,6 +90,8 @@ def page(lang, kind):
         relative = "kontakt.html" if lang == "de" else "%s/kontakt.html" % lang
     elif kind == "werbung":
         relative = "werbung.html" if lang == "de" else "%s/werbung.html" % lang
+    elif kind == "3a":
+        relative = "3a-rechner.html" if lang == "de" else "%s/3a-rechner.html" % lang
     else:
         relative = "rechner.html" if lang == "de" else "%s/rechner.html" % lang
     return ROOT / relative
@@ -160,6 +168,15 @@ class LeadConsentDomTest(unittest.TestCase):
             with self.subTest(lang=lang):
                 form = load_forms(page(lang, "cta"))
                 self.assert_single_linked_control(self.run_case(lang, form), form)
+
+    def test_a3_ctas_have_localized_consent_and_submit_handler(self):
+        for lang in LOCALES:
+            with self.subTest(lang=lang):
+                form = load_forms(page(lang, "3a"))
+                self.assertEqual(form["attrs"].get("data-situation"), A3_SITUATIONS[lang])
+                case = self.run_case(lang, form)
+                self.assert_single_linked_control(case, form)
+                self.assertEqual(case["submit_listeners"], 1)
 
     def test_duplicate_controls_are_reduced_to_one_linked_control(self):
         for lang in LOCALES:

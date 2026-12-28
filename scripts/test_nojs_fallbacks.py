@@ -3,7 +3,8 @@
 
 Every calculator form must render a static explanation and a useful contact
 alternative when the browser does not execute JavaScript. The page set covers
-all three calculator surfaces and all four languages.
+all three calculator surfaces and all four languages (24 forms after the
+Säule-3a lead CTA landed in t_7e0cc96b).
 """
 from __future__ import annotations
 
@@ -94,7 +95,7 @@ class NoJsFallbackTest(unittest.TestCase):
                         CONTACT[relative], form["links"],
                         "each form needs a useful no-JavaScript contact alternative",
                     )
-        self.assertEqual(total_forms, 20, "12 calculator pages must contain 20 forms")
+        self.assertEqual(total_forms, 24, "12 calculator pages must contain 24 forms")
 
 
 if __name__ == "__main__":

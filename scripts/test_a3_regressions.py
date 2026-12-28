@@ -48,11 +48,13 @@ const form = {
 const locInput = {value: 'Zürich', addEventListener() {}};
 const list = {hidden: true, innerHTML: '', addEventListener() {}};
 const out = {innerHTML: '', role: null, ariaLive: null};
+const cta = {hidden: true};
 const elements = {
   'a3-form': form,
   'a3-loc': locInput,
   'a3-loc-list': list,
   'a3-out': out,
+  'a3-cta': cta,
 };
 const fetchCalls = [];
 const context = {
@@ -134,6 +136,7 @@ if (mode === 'labels') {
     }
   }
   if (fetchCalls.length !== 2) throw new Error('successful calculation did not render');
+  if (elements['a3-cta'].hidden !== false) throw new Error('lead CTA was not revealed after successful calculation');
   console.log('RENDERED ' + process.argv[4] + ' ' + out.innerHTML);
 } else if (mode === 'cap') {
   const contrib = process.argv[5];

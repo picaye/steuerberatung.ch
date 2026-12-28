@@ -21,6 +21,7 @@ class DomNode {
     this.value = this.attrs.value || "";
     this.required = this.attrs.required === "" || this.attrs.required === "true";
     this.type = this.attrs.type || "";
+    this._listeners = {};
   }
   setAttribute(name, value) {
     this.attrs[name] = String(value);
@@ -71,7 +72,10 @@ class DomNode {
     while (node && node.tag !== selector) node = node.parentNode;
     return node;
   }
-  addEventListener() {}
+  addEventListener(type, handler) {
+    if (!this._listeners[type]) this._listeners[type] = [];
+    this._listeners[type].push(handler);
+  }
   reset() {}
 }
 
@@ -164,7 +168,10 @@ function serialize(forms) {
         walk(child);
       }
     })(form);
-    return { checkboxes: boxes };
+    return {
+      checkboxes: boxes,
+      submit_listeners: (form._listeners.submit || []).length,
+    };
   });
 }
 

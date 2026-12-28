@@ -23,6 +23,7 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Aller au contenu principal</a>
+<noscript><style>.lead-cta[hidden]{display:block}</style></noscript>
 <header class="site-header">
   <div class="container header-inner">
     <a class="logo" href="index.html"><img class="logo-img" src="../assets/logo.svg" alt="steuerberatung.ch — conseil fiscal Suisse (français)" width="32" height="32" aria-hidden="true"><span class="logo-text">steuerberatung<span class="accent">.ch</span></span></a>
@@ -80,6 +81,16 @@
 <button class="btn" type="submit">Calculer l'économie</button>
 </form>
 <div id="a3-out" role="status" aria-live="polite"></div>
+<div id="a3-cta" class="cta-mid lead-cta" hidden>
+<div class="lead-cta-copy"><strong>Faire vérifier votre pilier 3a ?</strong> Une <a href="partner-pruefung.html">personne vérifiée</a> examine vos versements, votre économie d'impôt et votre taux marginal dans votre situation personnelle – pas seulement le plafond.</div>
+<form class="lead-cta-form" data-situation="Pilier 3a">
+<noscript class="noscript-fallback"><p>JavaScript est nécessaire pour cette calculatrice. Sans JavaScript, utilisez la <a href="kontakt.html">page de contact</a> comme alternative.</p></noscript>
+<div class="lead-cta-fields"><input name="name" aria-label="Nom" placeholder="Nom *" autocomplete="name" required maxlength="200"><input name="email" type="email" aria-label="E-mail" placeholder="E-mail *" autocomplete="email" required maxlength="200"></div>
+<textarea name="message" rows="2" aria-label="Résumez votre situation (facultatif)" placeholder="Résumez votre situation (facultatif)" maxlength="2000"></textarea>
+<div class="lead-cta-row"><button type="submit" class="btn btn-primary">Demander sans engagement</button><a class="lead-cta-alt" href="kontakt.html">Ou : formulaire de contact →</a></div>
+<p class="form-status" role="status" aria-live="polite"></p>
+</form>
+</div>
 <p class="muted"><a href="rechner.html">Voir la charge fiscale complète ? Aller au calculateur d'impôts →</a></p>
 </section>
 <section class="section"><h3>Le montant maximal vaut-il le coup ?</h3><p>Avec un taux marginal de 30 %, vous économisez environ 2 180 fr. par an sur un versement de 7 258 fr. – sur 30 ans, c'est le levier d'épargne le plus efficace de Suisse.</p>
@@ -106,6 +117,7 @@
 <script>window.A3_I18N={"frmt":"CHF ","err":"Veuillez saisir un montant valide sous forme de nombre entier.","without":"Impôts sans pilier 3a","with3a":"Impôts avec pilier 3a","saved":"Économie","rate":"Rentabilité","note":"Les résultats sont des estimations ; la déclaration fiscale fait foi.","over_cap":"La cotisation dépasse le plafond ; saisissez une cotisation valide."};</script>
 <script defer src="../assets/locations.js?v=3"></script>
 <script defer src="../assets/endpoint.js"></script>
+<script defer src="../assets/app.js?v=5"></script>
 <script>
 function parseWholeAmount(value) {
   var text = String(value).trim();
@@ -156,6 +168,7 @@ function parseWholeAmount(value) {
         +'<div class="a3-card"><h3>'+T('with3a')+'</h3><p class="a3-num">'+fmt(t1)+'</p></div>'
         +'<div class="a3-card a3-hi"><h3>'+T('saved')+'</h3><p class="a3-num">'+fmt(save)+'</p><p class="muted">'+T('rate')+': '+rate.toFixed(1)+' %</p></div>'
         +'</div><p class="muted">'+T('note')+'</p>';
+    var cta=document.getElementById('a3-cta'); if(cta){cta.hidden=false;}
     }).catch(function(){out.innerHTML='<p class="a3-err">'+T('err')+'</p>';});
   });
 } if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", boot); } else { boot(); }  })();</script>

@@ -8,25 +8,21 @@ form.lead-cta-form was null in the live DOM and submissions could not bind.
 A future content/editorial commit can silently re-nest it again — Pages CI
 only builds, so this suite is the automated tripwire.
 
-Checks (task t_31134495 acceptance criteria, plus one documented narrowing):
+Checks (task t_31134495 acceptance criteria):
   G1  the calculator-page set (html with BOTH a calc-form and a lead-cta-form)
-      is exactly the 8 known pages rechner + bezugsrechner x de/en/fr/it —
-      a page gaining/losing that shape trips the guard,
+      is exactly the 12 known pages rechner + bezugsrechner + 3a-rechner
+      x de/en/fr/it — a page gaining/losing that shape trips the guard,
   G2  every calculator page has exactly 2 open <form> tags and 2 </form> closes,
   G3  NO form.lead-cta-form is a descendant of another <form> — checked on ALL
-      lead-cta-form pages (28 at ship time), not just calculators: nesting an
+      lead-cta-form pages (32 at ship time), not just calculators: nesting an
       article CTA inside some future wrapper form is the same defect class,
   G4  every calculator page references assets/app.js (the script stack that
       un-hides and binds the CTA; ../assets/ on localized pages),
   G5  negative self-test: the embedded synthetic c405367-shaped page (CTA
       nested in #tax-calc) MUST be rejected — proves the detector is alive.
 
-Narrowing vs the task card ("every repo html containing calc-form ... exactly 2
-opens/closes"): class `calc-form` also matches 3a-rechner.html x4, which ship a
-single calculator form and NO lead CTA (verified at 12f1913 — 1/1 opens/closes).
-Asserting 2/2 there is unsatisfiable on main tip, so the 2/2 count applies to
-pages that carry BOTH markers (the corruption class). Non-nesting (G3) still
-covers all calc-form pages transitively via the lead-form check.
+The 3a-rechner pages now carry the same two-form shape as the other
+calculators (t_7e0cc96b), so the 2/2 count applies to all 12 pages.
 
 Wiring (t_31134495): standalone stdlib-only runner with exit-code semantics,
 mirroring scripts/test_drain_sentinel.py; additionally invoked as a named gate
@@ -47,7 +43,7 @@ import re
 import sys
 from html.parser import HTMLParser
 
-# The eight calculator pages shipped by the 12f1913 fix (path, must exist).
+# Calculator pages that must ship the two-form CTA shape.
 CALC_PAGES = [
     "rechner.html",
     "en/rechner.html",
@@ -57,6 +53,10 @@ CALC_PAGES = [
     "en/bezugsrechner.html",
     "fr/bezugsrechner.html",
     "it/bezugsrechner.html",
+    "3a-rechner.html",
+    "en/3a-rechner.html",
+    "fr/3a-rechner.html",
+    "it/3a-rechner.html",
 ]
 
 FORM_OPEN = re.compile(r"<form\b", re.I)
@@ -245,8 +245,8 @@ def main(argv):
     if extra:
         g1.append(f"NEW calculator pages not in the known set (review + extend CALC_PAGES): {extra}")
     if not g1 and got != sorted(CALC_PAGES):
-        g1.append(f"guarded set != expected 8: {got}")
-    report("G1 calculator-page set == 8 known (rechner+bezugsrechner x de/en/fr/it)", g1)
+        g1.append(f"guarded set != expected 12: {got}")
+    report("G1 calculator-page set == 12 known (rechner+bezugsrechner+3a x de/en/fr/it)", g1)
 
     # G2+G3+G4: shape violations found during the scan (counts, nesting, app.js).
     shape_v = [x for x in viol if "NESTED" in x or "want exactly 2" in x]

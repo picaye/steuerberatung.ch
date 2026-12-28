@@ -150,7 +150,7 @@ class ConsentFrontendContractTest(unittest.TestCase):
                 if 'id="lead-form"' in text or 'class="lead-cta-form"' in text:
                     self.assertIn("assets/app.js", text, "{}/{}".format(locale, path.name))
                     checked += 1
-        self.assertEqual(checked, 36)
+        self.assertEqual(checked, 40)
 
 
 if __name__ == "__main__":

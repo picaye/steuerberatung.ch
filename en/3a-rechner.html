@@ -23,6 +23,7 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+<noscript><style>.lead-cta[hidden]{display:block}</style></noscript>
 <header class="site-header">
   <div class="container header-inner">
     <a class="logo" href="index.html"><img class="logo-img" src="../assets/logo.svg" alt="steuerberatung.ch — tax advice Switzerland (English)" width="32" height="32" aria-hidden="true"><span class="logo-text">steuerberatung<span class="accent">.ch</span></span></a>
@@ -79,6 +80,16 @@
 <button class="btn" type="submit">Calculate saving</button>
 </form>
 <div id="a3-out" role="status" aria-live="polite"></div>
+<div id="a3-cta" class="cta-mid lead-cta" hidden>
+<div class="lead-cta-copy"><strong>Review your Pillar 3a setup?</strong> A <a href="partner-pruefung.html">vetted specialist</a> can review your contributions, tax savings and marginal rate in your personal circumstances – not just the contribution cap.</div>
+<form class="lead-cta-form" data-situation="Pillar 3a">
+<noscript class="noscript-fallback"><p>JavaScript is required for this calculator. Without JavaScript, use the <a href="kontakt.html">contact page</a> instead.</p></noscript>
+<div class="lead-cta-fields"><input name="name" aria-label="Name" placeholder="Name *" autocomplete="name" required maxlength="200"><input name="email" type="email" aria-label="E-mail" placeholder="E-mail *" autocomplete="email" required maxlength="200"></div>
+<textarea name="message" rows="2" aria-label="Briefly your situation (optional)" placeholder="Briefly your situation (optional)" maxlength="2000"></textarea>
+<div class="lead-cta-row"><button type="submit" class="btn btn-primary">Request info without obligation</button><a class="lead-cta-alt" href="kontakt.html">Or: contact form →</a></div>
+<p class="form-status" role="status" aria-live="polite"></p>
+</form>
+</div>
 <p class="muted"><a href="rechner.html">See your full tax load? Go to the main tax calculator →</a></p>
 </section>
 <section class="section"><h3>Is the maximum amount worth it?</h3><p>At a 30% marginal rate you save roughly CHF 2,180 per year on a CHF 7,258 contribution – over 30 years of compounding this is Switzerland's most effective savings lever.</p>
@@ -105,6 +116,7 @@
 <script>window.A3_I18N={"frmt":"CHF ","err":"Please enter a valid whole-number amount.","without":"Taxes without 3a","with3a":"Taxes with 3a","saved":"Savings","rate":"Efficiency","note":"Results are estimates; the tax return is authoritative.","over_cap":"The contribution exceeds the maximum; enter a valid contribution."};</script>
 <script defer src="../assets/locations.js?v=3"></script>
 <script defer src="../assets/endpoint.js"></script>
+<script defer src="../assets/app.js?v=5"></script>
 <script>
 function parseWholeAmount(value) {
   var text = String(value).trim();
@@ -155,6 +167,7 @@ function parseWholeAmount(value) {
         +'<div class="a3-card"><h3>'+T('with3a')+'</h3><p class="a3-num">'+fmt(t1)+'</p></div>'
         +'<div class="a3-card a3-hi"><h3>'+T('saved')+'</h3><p class="a3-num">'+fmt(save)+'</p><p class="muted">'+T('rate')+': '+rate.toFixed(1)+' %</p></div>'
         +'</div><p class="muted">'+T('note')+'</p>';
+    var cta=document.getElementById('a3-cta'); if(cta){cta.hidden=false;}
     }).catch(function(){out.innerHTML='<p class="a3-err">'+T('err')+'</p>';});
   });
 } if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", boot); } else { boot(); }  })();</script>
