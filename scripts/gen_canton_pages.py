@@ -207,6 +207,8 @@ def page(lang, code, slug, names, idx):
 <meta property="og:title" content="{u['ttl'].format(n=n,y=YEAR,frn=_fr_canton(n))}">
 <meta property="og:description" content="{dsc_txt}">
 <meta property="og:type" content="article">
+<meta property="og:image" content="https://steuerberatung.ch/assets/logo-512.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{up}assets/style.css">
 <link rel="stylesheet" href="{up}assets/extra.css?v=11">
 <link rel="stylesheet" href="{up}assets/redesign.css">

@@ -313,6 +313,8 @@ jobs:
         run: python3 scripts/test_social_previews.py
       - name: Gate — calculator social-preview metadata (t_6463634d)
         run: python3 scripts/test_calculator_social_previews.py
+      - name: Gate — canton social-preview metadata (t_7cab2aed)
+        run: python3 scripts/test_canton_social_previews.py
       - name: Gate — guide print stylesheet (t_a9a149c4)
         run: python3 scripts/test_print_styles.py
       - name: Gate — RSS/Atom feeds and discovery (t_bcb3ec0a)
