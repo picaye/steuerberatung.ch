@@ -83,8 +83,28 @@ def _make_repo(root: Path) -> Path:
     # (t_651281a3: `gate` shells out to publish_picker.py, which itself
     # loads the calendar — both must exist at REPO-relative paths.)
     (repo / "scripts").mkdir()
-    for s in ("publish_commit.py", "publish_picker.py", "publish_calendar.py"):
+    for s in ("publish_commit.py", "publish_picker.py", "publish_calendar.py",
+              "gen_feeds.py", "gen_latest.py"):
         shutil.copy(HERE / s, repo / "scripts" / s)
+    # Minimal published article stream for the real gen_feeds integration.
+    # gen_latest only sees tracked files, so these are committed by the seed
+    # commit below; all are present in sitemap-de.xml as required.
+    for n, (day, slug) in enumerate((("2026-12-01", "guide-alpha"),
+                                     ("2026-12-02", "guide-beta"),
+                                     ("2026-12-03", "guide-gamma"),
+                                     ("2026-12-04", "guide-delta")), 1):
+        page = (f'<!doctype html><html><head><script type="application/ld+json">'
+                f'{{"@type":"Article","slug":"{slug}.html","headline":"Guide {n}",'
+                f'"description":"Test guide","datePublished":"{day}"}}'
+                '</script></head><body>{slug}</body></html>\n')
+        (repo / f"{slug}.html").write_text(page, encoding="utf-8")
+    locs = "".join(f"<url><loc>https://steuerberatung.ch/{slug}.html</loc></url>"
+                   for slug in ("guide-alpha", "guide-beta", "guide-gamma", "guide-delta"))
+    (repo / "sitemap-de.xml").write_text(
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + locs +
+        '</urlset>\n', encoding="utf-8")
+    (repo / "feeds.xml").write_text("<stale/>\n", encoding="utf-8")
+    (repo / "atom.xml").write_text("<stale/>\n", encoding="utf-8")
     return repo
 
 
@@ -151,10 +171,10 @@ def main() -> int:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             repo = _make_repo(root)
-            slug = "mwst-erhoehung-2027-ahv-armee"
+            slug = "guide-delta"
             for p in [f"{slug}.html", "index.html", "ratgeber.html",
                       "en/index.html", "en/ratgeber.html", f"en/{slug}.html",
-                      "data/content-research.jsonl", "sitemap-de.xml",
+                      "data/content-research.jsonl",
                       "sitemap-en.xml", "sitemap-fr.xml", "sitemap-it.xml",
                       "fr/index.html", f"fr/{slug}.html", "fr/ratgeber.html",
                       "it/index.html", f"it/{slug}.html", "it/ratgeber.html",
@@ -165,7 +185,11 @@ def main() -> int:
             _git(repo, "add", "-A")
             _git(repo, "commit", "-qm", "seed (t_99999999)")
             # mutate the publish set + an unrelated file that must NOT be staged
-            (repo / f"{slug}.html").write_text("new page\n")
+            (repo / f"{slug}.html").write_text(
+                '<!doctype html><html><head><script type="application/ld+json">'
+                '{"@type":"Article","headline":"New guide","description":"Test",'
+                '"datePublished":"2026-12-04"}</script></head><body>new</body></html>\n',
+                encoding="utf-8")
             (repo / "data/content-research.jsonl").write_text('{"slug": "%s"}\n' % slug)
             (repo / "unrelated.txt").write_text("do not touch\n")
             (repo / "index.html").write_text("new index\n")
@@ -177,9 +201,16 @@ def main() -> int:
             msg = _git(repo, "log", "-1", "--format=%s").strip()
             assert msg == f"content: {slug} (de,en,fr,it) (t_fcff6abc)", msg
             files = set(_git(repo, "show", "--name-only", "--format=", "HEAD").split())
-            assert files == {f"{slug}.html", "index.html", "data/content-research.jsonl"}, files
+            assert files == {f"{slug}.html", "index.html", "data/content-research.jsonl",
+                             "feeds.xml", "atom.xml"}, files
             assert (repo / "unrelated.txt").exists()  # untouched, still untracked
-            results.append(("C5", "real content commit lands stamped with the exact e6a4672-style subject"))
+            rss = (repo / "feeds.xml").read_text(encoding="utf-8")
+            atom = (repo / "atom.xml").read_text(encoding="utf-8")
+            assert f"https://steuerberatung.ch/{slug}.html" in rss
+            assert f"https://steuerberatung.ch/{slug}.html" in atom
+            assert "04 Dec 2026" in rss
+            assert "2026-12-04" in atom
+            results.append(("C5", "real content commit lands stamped, stages the exact file set, and regenerates both feeds"))
 
             # C6 search-index behaviour
             (repo / "assets/search-index.js").write_text("// idx\n")

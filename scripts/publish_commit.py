@@ -35,8 +35,11 @@ Guarantees:
   * stamped() refuses any message that does not END with "(t_<8hex>)"
     using the same regex scripts/uncarded_commits.py audits with.
   * `content` stages the standard publish file set for a slug (article
-    mirrors, index/ratgeber pages, sitemaps, the queue flip) plus any
-    extra --files (e.g. the one-off generator script under scripts/).
+    mirrors, index/ratgeber pages, sitemaps, both feeds, the queue flip) plus
+    any extra --files (e.g. the one-off generator script under scripts/).
+  * before staging `content`, runs scripts/gen_feeds.py against the newly
+    published sitemap/article stream; `build` also stages both feed files if
+    their generation was performed alongside the other Friday regen steps.
   * `content --slash-lang` emits the Friday-lane subject form
     "content: <slug> (de/en/fr/it)" (136f31a-style) instead of the
     comma form — both are wrapper-produced and stamped.
@@ -103,6 +106,8 @@ PUBLISH_CARD = "t_fcff6abc"
 CARD_RE = re.compile(r"\bt_[0-9a-f]{8}\b")
 
 SEARCH_INDEX_PATH = "assets/search-index.js"
+FEED_PATHS = ["feeds.xml", "atom.xml"]
+FEED_GENERATOR = "scripts/gen_feeds.py"
 
 
 def default_content_paths(slug: str, langs: list[str]) -> list[str]:
@@ -123,6 +128,7 @@ def default_content_paths(slug: str, langs: list[str]) -> list[str]:
         "sitemap-fr.xml",
         "sitemap-it.xml",
         "data/content-research.jsonl",
+        *FEED_PATHS,
     ]
     for lang in langs:
         if lang == "de":
@@ -150,6 +156,7 @@ def build_paths(slug: str) -> list[str]:
         "sitemap-fr.xml",
         "sitemap-it.xml",
         SEARCH_INDEX_PATH,
+        *FEED_PATHS,
     ]
 
 
@@ -335,6 +342,19 @@ def stage(paths: list[str]) -> int:
     return 0
 
 
+def generate_feeds() -> int:
+    """Regenerate RSS/Atom after the guide/sitemap steps and before staging."""
+    cmd = [sys.executable, str(REPO / FEED_GENERATOR)]
+    res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
+    if res.returncode != 0:
+        detail = (res.stderr or res.stdout).strip()
+        print(f"gen_feeds failed ({res.returncode}): {detail[:500]}", file=sys.stderr)
+        return res.returncode
+    if res.stdout.strip():
+        print(res.stdout.strip())
+    return 0
+
+
 def commit(message: str) -> int:
     res = git("commit", "-m", message)
     if res.returncode != 0:
@@ -384,6 +404,9 @@ def main(argv: list[str] | None = None) -> int:
         langs = normalize_langs(args.langs)
         msg = content_commit_message(args.slug, langs, args.card,
                                      slash_lang=args.slash_lang)
+        rc = generate_feeds()
+        if rc != 0:
+            return rc
         rc = stage(default_content_paths(args.slug, langs) + args.files)
     elif args.mode == "build":
         msg = build_commit_message(args.slug, args.card)
