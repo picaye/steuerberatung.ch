@@ -16,8 +16,9 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = (
     "3a-rechner.html", "en/3a-rechner.html", "fr/3a-rechner.html", "it/3a-rechner.html",
     "bezugsrechner.html", "en/bezugsrechner.html", "fr/bezugsrechner.html", "it/bezugsrechner.html",
-    "rechner.html", "en/rechner.html", "fr/rechner.html", "it/rechner.html",
+    "rechner.html", "en/rechner.html", "fr/rechner.html",    "it/rechner.html",
 )
+LEAD_CTA_REVEAL = '<noscript><style>.lead-cta[hidden]{display:block}</style></noscript>'
 CONTACT = {
     "3a-rechner.html": "kontakt.html",
     "en/3a-rechner.html": "kontakt.html",
@@ -69,6 +70,11 @@ class NoJsFallbackTest(unittest.TestCase):
         total_forms = 0
         for relative in PAGES:
             text = (ROOT / relative).read_text(encoding="utf-8")
+            if "lead-cta-form" in text:
+                self.assertIn(
+                    LEAD_CTA_REVEAL, text,
+                    "the initially hidden lead CTA must be revealed without JavaScript",
+                )
             parser = FormParser()
             parser.feed(text)
             parser.close()
