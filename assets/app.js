@@ -338,7 +338,8 @@
       lang: docLang,
       page: location.pathname,
       company: field("company"),
-      consent: form.querySelector("[name=consent]").checked
+      consent: form.querySelector("[name=consent]").checked,
+      source: "lead-cta"
     };
     if (!data.name || !data.email) { say("err", T.errRequired); return; }
     var btn = form.querySelector("button[type=submit]");

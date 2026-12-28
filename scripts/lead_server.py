@@ -461,7 +461,14 @@ def validate_lead(data):
         raise _InvalidInput("name and valid email required")
     if not situation:
         raise _InvalidInput("situation required")
-    if len(message) < 12 or message.lower() in GENERIC_MESSAGES:
+    # Calculator/article CTA templates label their message optional. The browser
+    # marks that shared submission path explicitly; contact and advertising forms
+    # keep the original non-empty-message requirement. Empty CTA messages still
+    # pass through _text(), while every non-empty message keeps the anti-spam
+    # length and generic-content checks below.
+    optional_cta_message = data.get("source") == "lead-cta" and message == ""
+    if not optional_cta_message and (
+            len(message) < 12 or message.lower() in GENERIC_MESSAGES):
         raise _InvalidInput("message must contain a real enquiry")
     if lang not in ("de", "en", "fr", "it"):
         raise _InvalidInput("bad language")
