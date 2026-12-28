@@ -15,6 +15,8 @@
 <meta property="og:title" content="Pillar 3a calculator: deduction | steuerberatung.ch">
 <meta property="og:description" content="Pillar 3a deduction calculator: the real tax saving of your 3a contribution, using official FTA tariffs – free.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://steuerberatung.ch/assets/logo-512.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../assets/style.css?v=1">
 <link rel="stylesheet" href="../assets/extra.css?v=11">
 <link rel="stylesheet" href="../assets/redesign.css?v=1">
@@ -113,7 +115,7 @@
     </div>
   </div>
 </footer>
-<script>window.A3_I18N={"frmt":"CHF ","err":"Please enter a valid whole-number amount.","without":"Taxes without 3a","with3a":"Taxes with 3a","saved":"Savings","rate":"Efficiency","note":"Results are estimates; the tax return is authoritative.","over_cap":"The contribution exceeds the maximum; enter a valid contribution."};</script>
+<script>window.A3_I18N={"frmt":"CHF ","err":"Please enter a valid whole-number amount.","without":"Taxes without 3a","with3a":"Taxes with 3a","saved":"Savings","rate":"Efficiency","note":"Results are estimates; the tax return is authoritative.","over_cap":"The contribution exceeds the maximum; enter a valid contribution.","upstream_err":"The tax service is temporarily unavailable. Please try again later."};</script>
 <script defer src="../assets/locations.js?v=3"></script>
 <script defer src="../assets/endpoint.js"></script>
 <script defer src="../assets/app.js?v=5"></script>
@@ -156,7 +158,7 @@ function parseWholeAmount(value) {
     var max=pk?7258:Math.min(36288,Math.round(inc*0.2));
     if(contrib>max){out.innerHTML='<p class="a3-err">'+T('over_cap')+'</p>';return;}
     var ep=window.LEAD_ENDPOINT||'';
-    function call(taxable){return fetch(ep.replace(/\/$/,'')+'/api/tax',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({year:2026,loc:loc.id,rel:1,confession:'NONE',children:[],taxable:taxable,fortune:fort})}).then(function(r){if(!r.ok)throw 0;return r.json();});}
+    function call(taxable){return fetch(ep.replace(/\/$/,'')+'/api/tax',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({year:2026,loc:loc.id,rel:1,confession:'NONE',children:[],taxable:taxable,fortune:fort})}).then(function(r){if(!r.ok)throw new Error('tax upstream error');return r.json();});}
     var base=Math.max(0,inc-contrib);
     Promise.all([call(inc),call(base)]).then(function(rs){
       if(!rs[0].ok||!rs[1].ok)throw 0;
@@ -168,7 +170,7 @@ function parseWholeAmount(value) {
         +'<div class="a3-card a3-hi"><h3>'+T('saved')+'</h3><p class="a3-num">'+fmt(save)+'</p><p class="muted">'+T('rate')+': '+rate.toFixed(1)+' %</p></div>'
         +'</div><p class="muted">'+T('note')+'</p>';
     var cta=document.getElementById('a3-cta'); if(cta){cta.hidden=false;}
-    }).catch(function(){out.innerHTML='<p class="a3-err">'+T('err')+'</p>';});
+    }).catch(function(){out.innerHTML='<p class="a3-err">'+T('upstream_err')+'</p>';});
   });
 } if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", boot); } else { boot(); }  })();</script>
 </body>

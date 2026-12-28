@@ -104,11 +104,13 @@ jobs:
         # All 12 calculator surfaces and all 24 forms need a static explanation
         # plus a working contact alternative when JavaScript is disabled.
         run: python3 scripts/test_nojs_fallbacks.py
-      - name: Gate — Säule-3a rendered behavior and live regions (t_5648a651/t_8032e1d5/t_d7c25d82)
+      - name: Gate — Säule-3a rendered behavior and live regions (t_5648a651/t_8032e1d5/t_d7c25d82/t_accae85b)
         # Execute the shipped inline JavaScript in a VM DOM: localized success
-        # labels, above-cap rejection at both pension-mode boundaries, and polite
-        # announcement of results/errors.
+        # labels, above-cap rejection at both pension-mode boundaries, polite
+        # announcement of results/errors, and a distinct localized 502 error.
         run: python3 scripts/test_a3_regressions.py
+      - name: Gate — localized capital-benefits engine-offline fallback (t_6336a11a)
+        run: python3 scripts/test_bezugsrechner_offline.py
       - name: Gate — agent-artifact gitignore rules (t_8965e490)
         # .hermes-patches-qa/ + journal/ slipped past the older .hermes-patches/
         # rule (fixed by 719f36c0). Agents run ad-hoc `git add -A` in this
@@ -309,6 +311,8 @@ jobs:
         run: python3 scripts/test_site_assets.py
       - name: Gate — article social-preview metadata (t_a465670e)
         run: python3 scripts/test_social_previews.py
+      - name: Gate — calculator social-preview metadata (t_6463634d)
+        run: python3 scripts/test_calculator_social_previews.py
       - name: Gate — guide print stylesheet (t_a9a149c4)
         run: python3 scripts/test_print_styles.py
       - name: Gate — RSS/Atom feeds and discovery (t_bcb3ec0a)

@@ -15,6 +15,8 @@
 <meta property="og:title" content="3a-Bezugsrechner: gestaffelt beziehen | steuerberatung.ch">
 <meta property="og:description" content="Was kostet der Bezug Ihres 3a- oder PK-Guthabens? Steuer berechnen und die Ersparnis durch gestaffelte Bezüge über mehrere Jahre sehen.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://steuerberatung.ch/assets/logo-512.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/style.css?v=1">
 <link rel="stylesheet" href="assets/extra.css?v=11">
 <link rel="stylesheet" href="assets/redesign.css?v=1">
@@ -84,7 +86,7 @@
   </div>
   <div class="container footer-bottom"><p>© 2026 steuerberatung.ch · Unabhängige Steuer-Information &amp; Vermittlung. steuerberatung.ch erbringt keine individuelle Steuer- oder Rechtsberatung. Die Beratung erfolgt ausschliesslich durch die vermittelten Fachpersonen.</p></div>
 </footer>
-<script>window.BR_I18N={"res_sep": "Getrennte Steuer (Richtwert)", "res_per": "pro Bezug", "res_tot": "Gesamt bei Staffelung", "res_one": "Vergleich: ein einziger Bezug", "res_save": "Ersparnis durch Staffelung", "err": "Bitte gültigen Betrag eingeben.","cta_msg": "Ich habe den Kapitalbezugsrechner benutzt: {amount}, {n} Bezüge, Kanton {canton}. Ich möchte den Zeitplan prüfen lassen."};</script>
+<script>window.BR_I18N={"res_sep":"Getrennte Steuer (Richtwert)","res_per":"pro Bezug","res_tot":"Gesamt bei Staffelung","res_one":"Vergleich: ein einziger Bezug","res_save":"Ersparnis durch Staffelung","err":"Bitte gültigen Betrag eingeben.","cta_msg":"Ich habe den Kapitalbezugsrechner benutzt: {amount}, {n} Bezüge, Kanton {canton}. Ich möchte den Zeitplan prüfen lassen.","engine_offline":"Der Steuer-Service ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut."};</script>
 <script defer src="assets/tax_engine_data.js?v=3"></script>
 <script defer src="assets/tax_engine.js?v=3"></script>
 <script defer src="assets/endpoint.js"></script>
@@ -119,7 +121,7 @@ function parseWholeAmount(value) {
     var per = amt / n;
     var one = sepTax(amt, cant);
     var each = sepTax(per, cant);
-    if(one===null||each===null){ out.innerHTML='<p class="a3-err">Engine offline</p>'; return; }
+    if(one===null||each===null){ out.innerHTML='<p class="a3-err">'+T('engine_offline')+'</p>'; return; }
     var tot = each * n;
     var save = one - tot;
     out.innerHTML = '<div class="br-res">'

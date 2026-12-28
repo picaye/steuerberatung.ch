@@ -72,6 +72,9 @@ const context = {
   fetch: async (url, options) => {
     const body = JSON.parse(options.body);
     fetchCalls.push(body.taxable);
+    if (mode === 'upstream') {
+      return {ok: false, status: 502, json: async () => ({})};
+    }
     return {
       ok: true,
       json: async () => ({ok: true, tax: {total: body.taxable === 95000 ? 10000 : 8000}}),
@@ -138,6 +141,17 @@ if (mode === 'labels') {
   if (fetchCalls.length !== 2) throw new Error('successful calculation did not render');
   if (elements['a3-cta'].hidden !== false) throw new Error('lead CTA was not revealed after successful calculation');
   console.log('RENDERED ' + process.argv[4] + ' ' + out.innerHTML);
+} else if (mode === 'upstream') {
+  form.submit({preventDefault() {}});
+  await new Promise(resolve => setTimeout(resolve, 0));
+  if (fetchCalls.length !== 2) throw new Error('502 response did not submit two upstream calls');
+  if (!labels.upstream_err || !out.innerHTML.includes(labels.upstream_err)) {
+    throw new Error('502 response did not render upstream_err: ' + out.innerHTML);
+  }
+  if (out.innerHTML.includes(labels.err)) {
+    throw new Error('502 response still renders the validation message: ' + out.innerHTML);
+  }
+  console.log('UPSTREAM ' + process.argv[4] + ' ' + out.innerHTML);
 } else if (mode === 'cap') {
   const contrib = process.argv[5];
   const pension = process.argv[6];
@@ -175,6 +189,13 @@ OVER_CAP_CASES = {
     "en": "The contribution exceeds the maximum; enter a valid contribution.",
     "fr": "La cotisation dépasse le plafond ; saisissez une cotisation valide.",
     "it": "Il contributo supera il massimale; inserisci un contributo valido.",
+}
+
+UPSTREAM_CASES = {
+    "de": "Der Steuer-Service ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.",
+    "en": "The tax service is temporarily unavailable. Please try again later.",
+    "fr": "Le service fiscal est temporairement indisponible. Veuillez réessayer plus tard.",
+    "it": "Il servizio fiscale è temporaneamente non disponibile. Riprova più tardi.",
 }
 
 
@@ -226,6 +247,20 @@ class A3ContributionCapTest(unittest.TestCase):
                     if outcome == "reject":
                         self.assertIn(OVER_CAP_CASES[lang], run.stdout)
                     print(run.stdout, end="")
+
+
+class A3UpstreamErrorTest(unittest.TestCase):
+    def test_502_uses_a_distinct_localized_message_in_all_four_locales(self):
+        for lang in PAGES:
+            with self.subTest(lang=lang):
+                run = run_node("upstream", lang)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertIn(UPSTREAM_CASES[lang], run.stdout)
+                self.assertNotIn("Bitte gültigen Betrag", run.stdout)
+                self.assertNotIn("Please enter a valid whole-number amount", run.stdout)
+                self.assertNotIn("Veuillez saisir un montant valide", run.stdout)
+                self.assertNotIn("Inserisci un importo valido", run.stdout)
+                print(run.stdout, end="")
 
 
 class A3LiveRegionTest(unittest.TestCase):

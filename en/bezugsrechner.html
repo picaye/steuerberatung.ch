@@ -15,6 +15,8 @@
 <meta property="og:title" content="Lump-Sum Withdrawal Calculator | steuerberatung.ch">
 <meta property="og:description" content="What does withdrawing pillar 3a or pension capital cost? Estimate the separate tax and the saving from staggering.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://steuerberatung.ch/assets/logo-512.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../assets/style.css?v=1">
 <link rel="stylesheet" href="../assets/extra.css?v=11">
 <link rel="stylesheet" href="../assets/redesign.css?v=1">
@@ -84,7 +86,7 @@
   </div>
   <div class="container footer-bottom"><p>© 2026 steuerberatung.ch · Independent tax information &amp; partner mediation. steuerberatung.ch does not provide individual tax or legal advice. Advice is provided exclusively by the referred specialists.</p></div>
 </footer>
-<script>window.BR_I18N={"res_sep": "Separate tax (estimate)", "res_per": "per withdrawal", "res_tot": "Total with staggering", "res_one": "Comparison: single withdrawal", "res_save": "Saving from staggering", "err": "Please enter a valid amount.","cta_msg": "I used the lump-sum withdrawal calculator: {amount}, {n} withdrawals, canton {canton}. I would like the schedule checked."};</script>
+<script>window.BR_I18N={"res_sep":"Separate tax (estimate)","res_per":"per withdrawal","res_tot":"Total with staggering","res_one":"Comparison: single withdrawal","res_save":"Saving from staggering","err":"Please enter a valid amount.","cta_msg":"I used the lump-sum withdrawal calculator: {amount}, {n} withdrawals, canton {canton}. I would like the schedule checked.","engine_offline":"The tax service is temporarily unavailable. Please try again later."};</script>
 <script defer src="../assets/tax_engine_data.js?v=3"></script>
 <script defer src="../assets/tax_engine.js?v=3"></script>
 <script defer src="../assets/endpoint.js"></script>
@@ -119,7 +121,7 @@ function parseWholeAmount(value) {
     var per = amt / n;
     var one = sepTax(amt, cant);
     var each = sepTax(per, cant);
-    if(one===null||each===null){ out.innerHTML='<p class="a3-err">Engine offline</p>'; return; }
+    if(one===null||each===null){ out.innerHTML='<p class="a3-err">'+T('engine_offline')+'</p>'; return; }
     var tot = each * n;
     var save = one - tot;
     out.innerHTML = '<div class="br-res">'

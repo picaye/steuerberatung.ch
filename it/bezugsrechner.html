@@ -15,6 +15,8 @@
 <meta property="og:title" content="Calcolatore prestazioni in capitale | steuerberatung.ch">
 <meta property="og:description" content="Quanto costa il prelievo dell'avere 3° pilastro o della cassa pensione? Imposta separata e scaglionamento pluriennale.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://steuerberatung.ch/assets/logo-512.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../assets/style.css?v=1">
 <link rel="stylesheet" href="../assets/extra.css?v=11">
 <link rel="stylesheet" href="../assets/redesign.css?v=1">
@@ -84,7 +86,7 @@
   </div>
   <div class="container footer-bottom"><p>© 2026 steuerberatung.ch · Informazione fiscale indipendente &amp; mediazione. steuerberatung.ch non fornisce consulenza fiscale o giuridica individuale. La consulenza è fornita esclusivamente dagli specialisti incaricati.</p></div>
 </footer>
-<script>window.BR_I18N={"res_sep": "Imposta separata (stima)", "res_per": "per prelievo", "res_tot": "Totale con scaglionamento", "res_one": "Confronto: un solo prelievo", "res_save": "Risparmio dallo scaglionamento", "err": "Inserite un importo valido.","cta_msg": "Ho usato il calcolatore delle prestazioni in capitale: {amount}, {n} prelievi, cantone {canton}. Desidero una verifica del piano."};</script>
+<script>window.BR_I18N={"res_sep":"Imposta separata (stima)","res_per":"per prelievo","res_tot":"Totale con scaglionamento","res_one":"Confronto: un solo prelievo","res_save":"Risparmio dallo scaglionamento","err":"Inserite un importo valido.","cta_msg":"Ho usato il calcolatore delle prestazioni in capitale: {amount}, {n} prelievi, cantone {canton}. Desidero una verifica del piano.","engine_offline":"Il servizio fiscale è temporaneamente non disponibile. Riprova più tardi."};</script>
 <script defer src="../assets/tax_engine_data.js?v=3"></script>
 <script defer src="../assets/tax_engine.js?v=3"></script>
 <script defer src="../assets/endpoint.js"></script>
@@ -119,7 +121,7 @@ function parseWholeAmount(value) {
     var per = amt / n;
     var one = sepTax(amt, cant);
     var each = sepTax(per, cant);
-    if(one===null||each===null){ out.innerHTML='<p class="a3-err">Engine offline</p>'; return; }
+    if(one===null||each===null){ out.innerHTML='<p class="a3-err">'+T('engine_offline')+'</p>'; return; }
     var tot = each * n;
     var save = one - tot;
     out.innerHTML = '<div class="br-res">'
