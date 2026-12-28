@@ -2,6 +2,7 @@
 """RSS/Atom feed and discovery regression gate (t_bcb3ec0a)."""
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -76,6 +77,30 @@ class FeedTest(unittest.TestCase):
                 self.assertIn('type="application/atom+xml"', head)
                 self.assertIn('href="https://steuerberatung.ch/feeds.xml"', head)
                 self.assertIn('href="https://steuerberatung.ch/atom.xml"', head)
+    def test_every_article_advertises_both_feeds(self) -> None:
+        article_pages = []
+        for dirpath, dirnames, filenames in os.walk(ROOT):
+            dirnames[:] = sorted(d for d in dirnames if d not in (
+                ".git", "node_modules", "dist", ".hermes-patches", "assets",
+            ))
+            for filename in sorted(filenames):
+                if not filename.endswith(".html"):
+                    continue
+                path = Path(dirpath) / filename
+                text = path.read_text(encoding="utf-8")
+                head = text.split("</head>", 1)[0]
+                if 'name="robots"' in head and "noindex" in head:
+                    continue  # staged/draft pages are outside the published Article scope
+                if '"@type": "Article"' not in text:
+                    continue
+                relative = path.relative_to(ROOT).as_posix()
+                with self.subTest(relative=relative):
+                    self.assertIn('type="application/rss+xml"', head)
+                    self.assertIn('type="application/atom+xml"', head)
+                    self.assertIn('href="https://steuerberatung.ch/feeds.xml"', head)
+                    self.assertIn('href="https://steuerberatung.ch/atom.xml"', head)
+                article_pages.append(relative)
+        self.assertGreaterEqual(len(article_pages), 204, "published Article page set")
 
 
 if __name__ == "__main__":

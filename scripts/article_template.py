@@ -246,6 +246,12 @@ def build(lang, slug, title, meta, sections, related=None, sources=None):
     alternates = "\n".join(
         f'<link rel="alternate" hreflang="{HREFLANG[l]}" href="{page_url(l)}">' for l in LANGS)
     alternates += f'\n<link rel="alternate" hreflang="x-default" href="{page_url("de")}">'
+    alternates += (
+        '\n<link rel="alternate" type="application/rss+xml" title="RSS" '
+        'href="https://steuerberatung.ch/feeds.xml">'
+        '\n<link rel="alternate" type="application/atom+xml" title="Atom" '
+        'href="https://steuerberatung.ch/atom.xml">'
+    )
 
     canon = page_url(lang)
     html_doc = f"""<!DOCTYPE html>

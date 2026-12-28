@@ -96,6 +96,10 @@ jobs:
         # invalid, empty and negative amounts. The historical strip-non-digits
         # parser multiplied decimal inputs and turned 1e5 into 15.
         run: python3 scripts/test_calc_inputs.py
+      - name: Gate — calculator no-JavaScript fallbacks (t_b37e3594)
+        # All 12 calculator surfaces and all 20 forms need a static explanation
+        # plus a working contact alternative when JavaScript is disabled.
+        run: python3 scripts/test_nojs_fallbacks.py
       - name: Gate — Säule-3a rendered behavior and live regions (t_5648a651/t_8032e1d5/t_d7c25d82)
         # Execute the shipped inline JavaScript in a VM DOM: localized success
         # labels, above-cap rejection at both pension-mode boundaries, and polite
