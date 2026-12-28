@@ -303,6 +303,8 @@ jobs:
           [ "$fail" -eq 0 ] || exit 1
       - name: Gate — article JSON-LD, skip links, favicon and llms discovery (t_a8ac6d2a/t_f890e498/t_5a4599aa/t_d092e498)
         run: python3 scripts/test_site_assets.py
+      - name: Gate — article social-preview metadata (t_a465670e)
+        run: python3 scripts/test_social_previews.py
       - name: Gate — guide print stylesheet (t_a9a149c4)
         run: python3 scripts/test_print_styles.py
       - name: Gate — RSS/Atom feeds and discovery (t_bcb3ec0a)

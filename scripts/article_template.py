@@ -268,6 +268,8 @@ def build(lang, slug, title, meta, sections, related=None, sources=None):
 <meta property="og:type" content="article">
 <meta property="og:url" content="{canon}">
 <meta property="og:site_name" content="steuerberatung.ch">
+<meta property="og:image" content="https://steuerberatung.ch/assets/logo-512.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="{pre}assets/favicon-32.png">
 <link rel="apple-touch-icon" href="{pre}assets/logo-180.png">
 <link rel="stylesheet" href="{pre}assets/style.css">
