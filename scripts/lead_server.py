@@ -30,6 +30,7 @@ ANALYTICS = os.path.join(BASE, "data", "analytics.jsonl")
 LEAD_IP_MAX_PER_HOUR = 5
 LEAD_EMAIL_MAX_PER_DAY = 3
 TAX_IP_MAX_PER_MINUTE = 60
+TRACK_IP_MAX_PER_MINUTE = 60
 LEAD_JSON_MAX_BYTES = 16 * 1024
 TAX_JSON_MAX_BYTES = 32 * 1024
 ALLOWED_ORIGINS = {
@@ -87,6 +88,7 @@ class SlidingWindowLimiter:
 LEAD_IP_LIMITER = SlidingWindowLimiter(LEAD_IP_MAX_PER_HOUR, 60 * 60)
 LEAD_EMAIL_LIMITER = SlidingWindowLimiter(LEAD_EMAIL_MAX_PER_DAY, 60 * 60 * 24)
 TAX_IP_LIMITER = SlidingWindowLimiter(TAX_IP_MAX_PER_MINUTE, 60)
+TRACK_IP_LIMITER = SlidingWindowLimiter(TRACK_IP_MAX_PER_MINUTE, 60)
 
 
 def reset_rate_limits():
@@ -94,6 +96,7 @@ def reset_rate_limits():
     LEAD_IP_LIMITER._hits.clear()
     LEAD_EMAIL_LIMITER._hits.clear()
     TAX_IP_LIMITER._hits.clear()
+    TRACK_IP_LIMITER._hits.clear()
 
 
 def client_ip(headers, remote_addr):
@@ -749,6 +752,15 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(404, {"error": "not found"})
 
     def _track(self):
+        if not origin_allowed(self.headers.get("Origin")):
+            return self._json(403, {"error": "request rejected"})
+
+        ip = client_ip(self.headers, self.client_address[0])
+        allowed, retry = TRACK_IP_LIMITER.allow(ip)
+        if not allowed:
+            return self._json(429, {"error": "too many requests"},
+                             {"Retry-After": str(retry)})
+
         parsed = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(parsed.query)
         page = q.get("p", [""])[0][:200]

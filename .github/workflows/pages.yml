@@ -70,6 +70,10 @@ jobs:
         # Public form abuse must be rejected before storage, SMTP auto-reply or
         # notification. Real leads and the tax API retain their existing path.
         run: python3 scripts/test_lead_security.py
+      - name: Gate — analytics origin and per-IP abuse controls (t_826d6f33)
+        # Hostile origins and per-IP floods must be rejected before analytics
+        # writes; normal first-party tracking remains available.
+        run: python3 scripts/test_track_security.py
       - name: Gate — lead consent evidence (t_f20bcbd3)
         run: python3 scripts/test_lead_consent.py
       - name: Gate — lead consent DOM controls (t_89d081e5)
