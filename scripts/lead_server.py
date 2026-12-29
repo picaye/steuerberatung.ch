@@ -843,8 +843,11 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 return self._json(200, {"ok": True,
                                         "locations": tax_locations(term, year)})
-            except Exception as e:
-                return self._json(502, {"error": "upstream", "detail": str(e)[:120]})
+            except Exception:
+                return self._json(503, {
+                    "error": "official_tax_unavailable",
+                    "detail": "Official ESTV is unavailable; estimate-only mode is active.",
+                })
         return self._json(404, {"error": "not found"})
 
     def _track(self):
@@ -891,9 +894,11 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 out = tax_calc(data)
                 return self._json(200 if out.get("ok") else 400, out)
-            except Exception as e:
-                return self._json(502, {"error": "upstream",
-                                        "detail": str(e)[:120]})
+            except Exception:
+                return self._json(503, {
+                    "error": "official_tax_unavailable",
+                    "detail": "Official ESTV is unavailable; estimate-only mode is active.",
+                })
 
         allowed, retry = LEAD_IP_LIMITER.allow(ip)
         if not allowed:
