@@ -47,6 +47,21 @@ class Nested404Test(unittest.TestCase):
         for href in ("/index.html", "/ratgeber.html", "/en/", "/fr/", "/it/", "/suche.html"):
             self.assertIn('href="' + href + '"', text, href)
 
+    def test_inline_pathname_locale_switch_is_present(self):
+        text = PAGE.read_text(encoding="utf-8")
+        self.assertEqual(text.count("const match = location.pathname.match"), 1)
+        self.assertIn("const lang = match ? match[1] : 'de';", text)
+        self.assertIn("document.documentElement.lang = lang;", text)
+        self.assertIn("const copy = {", text)
+        for heading in (
+            "404 – Seite nicht gefunden",
+            "404 – Page not found",
+            "404 – Page non trouvée",
+            "404 – Pagina non trovata",
+        ):
+            self.assertIn(heading, text)
+        self.assertEqual(text.count("locale404Ready"), 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -14,71 +14,171 @@
 <meta property="og:url" content="https://steuerberatung.ch/404.html">
 <meta property="og:site_name" content="steuerberatung.ch">
 <meta property="og:image" content="https://steuerberatung.ch/assets/logo-512.png">
+<script>
+(() => {
+  const match = location.pathname.match(/^\/(en|fr|it)(?=\/|$)/);
+  const lang = match ? match[1] : 'de';
+  const prefix = lang === 'de' ? '' : '/' + lang;
+  const copy = {
+    de: {
+      title: 'Seite nicht gefunden (404) | steuerberatung.ch',
+      description: 'Diese Seite existiert nicht (mehr). Weiter zur Steuerberatung Schweiz: Ratgeber, Rechner und Startseite – auf Deutsch, Englisch, Französisch und Italienisch.',
+      skip: 'Zum Hauptinhalt springen', menu: 'Menü', logoAlt: 'steuerberatung.ch Logo',
+      services: 'Leistungen', advertising: 'Werbung', guides: 'Ratgeber', calculators: 'Rechner', search: 'Suche', calculator3a: '3a-Rechner',
+      heading: '404 – Seite nicht gefunden', intro: 'Die aufgerufene Seite existiert nicht (mehr) – der Link ist womöglich veraltet oder Tippfehler in der Adresse.',
+      recovery: 'Hier finden Sie zurück zu allen Inhalten von steuerberatung.ch:', home: 'Startseite (Deutsch)', guidesLong: 'Steuer-Ratgeber 2026',
+      guidesDetail: ' – Ratgeber, Rechner und Vorlagen für die Steuererklärung in der Schweiz', englishHome: 'English homepage', frenchHome: 'Page d’accueil en français', italianHome: 'Pagina iniziale in italiano',
+      brokenStart: 'Sie haben einen defekten Link auf unserer Seite entdeckt? Bitte melden Sie uns das per ', email: 'E-Mail', brokenEnd: ' – wir korrigieren ihn schnellstmöglich.',
+      footerNote: 'Ihr unabhängiger Partner für Steuern in der Schweiz. Steuer-Ratgeber, Rechner und Vermittlung geprüfter Fachpersonen – transparent und datenschutzkonform.',
+      legal: 'Services', privacy: 'Rechtliches', contact: 'Kontakt', taxReturn: 'Steuererklärung', taxAdvice: 'Steuerberatung', imprint: 'Impressum', dataProtection: 'Datenschutz', terms: 'AGB', requestAdvice: 'Beratung anfragen',
+      disclaimer: '© 2026 steuerberatung.ch · Unabhängige Steuer-Information & Vermittlung. steuerberatung.ch erbringt keine individuelle Steuer- oder Rechtsberatung. Die Beratung erfolgt ausschliesslich durch die vermittelten Fachpersonen.'
+    },
+    en: {
+      title: 'Page not found (404) | steuerberatung.ch',
+      description: 'This page no longer exists. Continue to Swiss tax advice: guides, calculators and the homepage in English, French and Italian.',
+      skip: 'Skip to content', menu: 'Menu', logoAlt: 'steuerberatung.ch logo',
+      services: 'Services', advertising: 'Advertise', guides: 'Guides', calculators: 'Calculator', search: 'Search', calculator3a: '3a Calculator',
+      heading: '404 – Page not found', intro: 'The requested page no longer exists – the link may be out of date or contain a typo.',
+      recovery: 'Return to all content on steuerberatung.ch:', home: 'Homepage (English)', guidesLong: 'Tax guides 2026',
+      guidesDetail: ' – guides, calculators and templates for Swiss tax returns', englishHome: 'English homepage', frenchHome: 'Page d’accueil en français', italianHome: 'Pagina iniziale in italiano',
+      brokenStart: 'Found a broken link on our site? Please report it by ', email: 'email', brokenEnd: ' and we will fix it as soon as possible.',
+      footerNote: 'Your independent partner for taxes in Switzerland. Tax guides, calculators and referrals to verified specialists – transparent and privacy-compliant.',
+      legal: 'Services', privacy: 'Legal', contact: 'Contact', taxReturn: 'Tax return', taxAdvice: 'Tax advice', imprint: 'Imprint', dataProtection: 'Privacy', terms: 'Terms', requestAdvice: 'Request advice',
+      disclaimer: '© 2026 steuerberatung.ch · Independent tax information & mediation. steuerberatung.ch does not provide individual tax or legal advice. Advice is provided exclusively by referred specialists.'
+    },
+    fr: {
+      title: 'Page non trouvée (404) | steuerberatung.ch',
+      description: 'Cette page n’existe plus. Continuez vers le conseil fiscal suisse : guides, calculateurs et page d’accueil en allemand, anglais, français et italien.',
+      skip: 'Aller au contenu principal', menu: 'Menu', logoAlt: 'logo steuerberatung.ch',
+      services: 'Prestations', advertising: 'Publicité', guides: 'Guides', calculators: 'Calculateur', search: 'Recherche', calculator3a: 'Calculateur 3a',
+      heading: '404 – Page non trouvée', intro: 'La page demandée n’existe plus – le lien est probablement obsolète ou comporte une faute de frappe.',
+      recovery: 'Retour à tous les contenus de steuerberatung.ch :', home: 'Page d’accueil (français)', guidesLong: 'Guides fiscaux 2026',
+      guidesDetail: ' – guides, calculateurs et modèles pour la déclaration fiscale suisse', englishHome: 'English homepage', frenchHome: 'Page d’accueil en français', italianHome: 'Pagina iniziale in italiano',
+      brokenStart: 'Vous avez trouvé un lien défectueux sur notre site ? Veuillez le signaler par ', email: 'e-mail', brokenEnd: ' et nous le corrigerons dès que possible.',
+      footerNote: 'Votre partenaire indépendant pour les impôts en Suisse. Guides fiscaux, calculateurs et mise en relation avec des spécialistes vérifiés – transparence et protection des données.',
+      legal: 'Services', privacy: 'Aspects juridiques', contact: 'Contact', taxReturn: 'Déclaration fiscale', taxAdvice: 'Conseil fiscal', imprint: 'Mentions légales', dataProtection: 'Protection des données', terms: 'Conditions', requestAdvice: 'Demander un conseil',
+      disclaimer: '© 2026 steuerberatung.ch · Information fiscale indépendante et mediation. steuerberatung.ch ne fournit pas de conseil fiscal ou juridique individuel ; les conseils sont fournis exclusivement par des spécialistes recommandés.'
+    },
+    it: {
+      title: 'Pagina non trovata (404) | steuerberatung.ch',
+      description: 'Questa pagina non esiste più. Continua verso la consulenza fiscale svizzera: guide, calcolatori e homepage in tedesco, inglese, francese e italiano.',
+      skip: 'Vai al contenuto principale', menu: 'Menu', logoAlt: 'logo steuerberatung.ch',
+      services: 'Servizi', advertising: 'Pubblicità', guides: 'Guida', calculators: 'Calcolatore', search: 'Ricerca', calculator3a: 'Calcolatore 3a',
+      heading: '404 – Pagina non trovata', intro: 'La pagina richiesta non esiste più – il link è probabilmente obsoleto o contiene un errore di digitazione.',
+      recovery: 'Torna a tutti i contenuti di steuerberatung.ch:', home: 'Homepage (italiano)', guidesLong: 'Guide fiscali 2026',
+      guidesDetail: ' – guide, calcolatori e modelli per la dichiarazione fiscale svizzera', englishHome: 'English homepage', frenchHome: 'Page d’accueil en français', italianHome: 'Pagina iniziale in italiano',
+      brokenStart: 'Hai trovato un link difettoso sul nostro sito? Segnalalo via ', email: 'email', brokenEnd: ' e lo correggeremo il prima possibile.',
+      footerNote: 'Il tuo partner indipendente per le imposte in Svizzera. Guide fiscali, calcolatori e mediazione con professionisti verificati – trasparenza e protezione dei dati.',
+      legal: 'Servizi', privacy: 'Aspetti legali', contact: 'Contatto', taxReturn: 'Dichiarazione fiscale', taxAdvice: 'Consulenza fiscale', imprint: 'Note legali', dataProtection: 'Protezione dei dati', terms: 'Termini', requestAdvice: 'Richiedere consulenza',
+      disclaimer: '© 2026 steuerberatung.ch · Informazione fiscale indipendente e mediazione. steuerberatung.ch non fornisce consulenza fiscale o giuridica individuale; la consulenza è fornita esclusivamente da professionisti indicati.'
+    }
+  };
+  document.documentElement.lang = lang;
+  document.documentElement.dataset.locale404 = lang;
+  const apply = () => {
+    const t = copy[lang];
+    document.title = t.title;
+    document.querySelector('meta[name="description"]').setAttribute('content', t.description);
+    document.querySelector('meta[property="og:title"]').setAttribute('content', t.title);
+    document.querySelector('meta[property="og:description"]').setAttribute('content', t.description);
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t[el.dataset.i18n]; });
+    document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.setAttribute('alt', t[el.dataset.i18nAlt]); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t[el.dataset.i18nAria]); });
+    document.querySelectorAll('.lang').forEach(el => {
+      const active = el.dataset.lang === lang;
+      el.classList.toggle('active', active);
+      if (active) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('a[href]').forEach(el => {
+      const href = el.getAttribute('href');
+      let path = null;
+      if (href === '/index.html') path = prefix + '/index.html';
+      else if (href === '/leistungen.html') path = prefix + '/leistungen.html';
+      else if (href === '/werbung.html') path = prefix + '/werbung.html';
+      else if (href === '/ratgeber.html') path = prefix + '/ratgeber.html';
+      else if (href === '/rechner.html') path = prefix + '/rechner.html';
+      else if (href === '/suche.html') path = prefix + (lang === 'en' ? '/search.html' : lang === 'fr' ? '/recherche.html' : '/ricerca.html');
+      else if (href === '/3a-rechner.html') path = prefix + '/3a-rechner.html';
+      else if (href === '/impressum.html') path = prefix + '/impressum.html';
+      else if (href === '/datenschutz.html') path = prefix + '/datenschutz.html';
+      else if (href === '/agb.html') path = prefix + '/agb.html';
+      else if (href === '/kontakt.html') path = prefix + '/kontakt.html';
+      else if (href === '/en/') path = '/en/';
+      else if (href === '/fr/') path = '/fr/';
+      else if (href === '/it/') path = '/it/';
+      if (path) el.setAttribute('href', path);
+    });
+    document.documentElement.dataset.locale404Ready = 'true';
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply, { once: true });
+  else apply();
+})();
+</script>
 <link rel="stylesheet" href="/assets/style.css?v=1">
 <link rel="stylesheet" href="/assets/extra.css?v=11">
 <link rel="stylesheet" href="/assets/redesign.css?v=1">
 </head>
 <body>
-<a class="skip-link" href="#main">Zum Hauptinhalt springen</a>
+<a class="skip-link" href="#main" data-i18n="skip">Zum Hauptinhalt springen</a>
 <header class="site-header">
 <div class="container header-inner">
-<a class="logo" href="/index.html"><img class="logo-img" src="/assets/logo.svg" alt="steuerberatung.ch Logo" width="32" height="32" aria-hidden="true"><span class="logo-text">steuerberatung<span class="accent">.ch</span></span></a>
-<button class="nav-toggle" type="button" aria-label="Menü" aria-expanded="false" aria-controls="main-nav">☰</button>
+<a class="logo" href="/index.html"><img class="logo-img" src="/assets/logo.svg" alt="steuerberatung.ch Logo" width="32" height="32" aria-hidden="true" data-i18n-alt="logoAlt"><span class="logo-text">steuerberatung<span class="accent">.ch</span></span></a>
+<button class="nav-toggle" type="button" aria-label="Menü" aria-expanded="false" aria-controls="main-nav" data-i18n-aria="menu">☰</button>
 <nav class="main-nav" id="main-nav">
-<a href="/leistungen.html">Leistungen</a>
-<a href="/werbung.html">Werbung</a>
-<a href="/ratgeber.html">Ratgeber</a>
-      <a href="/rechner.html">Rechner</a>
-      <a href="/suche.html">Suche</a>
-      <a href="/3a-rechner.html">3a-Rechner</a>
+<a href="/leistungen.html" data-i18n="services">Leistungen</a>
+<a href="/werbung.html" data-i18n="advertising">Werbung</a>
+<a href="/ratgeber.html" data-i18n="guides">Ratgeber</a>
+      <a href="/rechner.html" data-i18n="calculators">Rechner</a>
+      <a href="/suche.html" data-i18n="search">Suche</a>
+      <a href="/3a-rechner.html" data-i18n="calculator3a">3a-Rechner</a>
 
-<a href="/index.html" class="lang active" aria-current="true">DE</a>
-<a href="/en/" class="lang">EN</a>
-<a href="/fr/" class="lang">FR</a>
-<a href="/it/" class="lang">IT</a>
+<a href="/" class="lang" data-lang="de" aria-current="true">DE</a>
+<a href="/en/" class="lang" data-lang="en">EN</a>
+<a href="/fr/" class="lang" data-lang="fr">FR</a>
+<a href="/it/" class="lang" data-lang="it">IT</a>
 </nav>
 </div>
 </header>
 <main id="main" tabindex="-1">
-<div class="page-head"><div class="container"><h1>404 – Seite nicht gefunden</h1><p>Die aufgerufene Seite existiert nicht (mehr) – der Link ist womöglich veraltet oder Tippfehler in der Adresse.</p></div></div>
+<div class="page-head"><div class="container"><h1 data-i18n="heading">404 – Seite nicht gefunden</h1><p data-i18n="intro">Die aufgerufene Seite existiert nicht (mehr) – der Link ist womöglich veraltet oder Tippfehler in der Adresse.</p></div></div>
 <div class="container"><section class="section">
-<p class="lead">Hier finden Sie zurück zu allen Inhalten von steuerberatung.ch:</p>
+<p class="lead" data-i18n="recovery">Hier finden Sie zurück zu allen Inhalten von steuerberatung.ch:</p>
 <ul>
-<li><a href="/index.html">Startseite (Deutsch)</a></li>
-<li><a href="/ratgeber.html">Steuer-Ratgeber 2026</a> – Ratgeber, Rechner und Vorlagen für die Steuererklärung in der Schweiz</li>
-<li><a href="/en/">English homepage</a></li>
-<li><a href="/fr/">Page d’accueil en français</a></li>
-<li><a href="/it/">Pagina iniziale in italiano</a></li>
+<li><a href="/index.html" data-i18n="home">Startseite (Deutsch)</a></li>
+<li><a href="/ratgeber.html" data-i18n="guidesLong">Steuer-Ratgeber 2026</a><span data-i18n="guidesDetail"> – Ratgeber, Rechner und Vorlagen für die Steuererklärung in der Schweiz</span></li>
+<li><a href="/en/" data-i18n="englishHome">English homepage</a></li>
+<li><a href="/fr/" data-i18n="frenchHome">Page d’accueil en français</a></li>
+<li><a href="/it/" data-i18n="italianHome">Pagina iniziale in italiano</a></li>
 </ul>
-<p class="muted">Sie haben einen defekten Link auf unserer Seite entdeckt? Bitte melden Sie uns das per <a href="mailto:info@steuerberatung.ch">E-Mail</a> – wir korrigieren ihn schnellstmöglich.</p>
+<p class="muted"><span data-i18n="brokenStart">Sie haben einen defekten Link auf unserer Seite entdeckt? Bitte melden Sie uns das per </span><a href="mailto:info@steuerberatung.ch"><span data-i18n="email">E-Mail</span></a><span data-i18n="brokenEnd"> – wir korrigieren ihn schnellstmöglich.</span></p>
 </section></div>
 </main>
 <footer class="site-footer">
 <div class="container footer-grid">
 <div>
-<div class="logo"><img class="logo-img" src="/assets/logo.svg" alt="steuerberatung.ch Logo" width="32" height="32" aria-hidden="true"><span class="logo-text">steuerberatung<span class="accent">.ch</span></span></div>
-<p class="muted">Ihr unabhängiger Partner für Steuern in der Schweiz. Steuer-Ratgeber, Rechner und Vermittlung geprüfter Fachpersonen – transparent und datenschutzkonform.</p>
+<div class="logo"><img class="logo-img" src="/assets/logo.svg" alt="steuerberatung.ch Logo" width="32" height="32" aria-hidden="true" data-i18n-alt="logoAlt"><span class="logo-text">steuerberatung<span class="accent">.ch</span></span></div>
+<p class="muted" data-i18n="footerNote">Ihr unabhängiger Partner für Steuern in der Schweiz. Steuer-Ratgeber, Rechner und Vermittlung geprüfter Fachpersonen – transparent und datenschutzkonform.</p>
 </div>
 <div>
-<h4>Services</h4>
-<a href="/leistungen.html">Steuererklärung</a>
-<a href="/leistungen.html">Steuerberatung</a>
-<a href="/ratgeber.html">Ratgeber</a>
+<h4 data-i18n="legal">Services</h4>
+<a href="/leistungen.html" data-i18n="taxReturn">Steuererklärung</a>
+<a href="/leistungen.html" data-i18n="taxAdvice">Steuerberatung</a>
+<a href="/ratgeber.html" data-i18n="guides">Ratgeber</a>
 </div>
 <div>
-<h4>Rechtliches</h4>
-<a href="/impressum.html">Impressum</a>
-<a href="/datenschutz.html">Datenschutz</a>
-<a href="/agb.html">AGB</a>
+<h4 data-i18n="privacy">Rechtliches</h4>
+<a href="/impressum.html" data-i18n="imprint">Impressum</a>
+<a href="/datenschutz.html" data-i18n="dataProtection">Datenschutz</a>
+<a href="/agb.html" data-i18n="terms">AGB</a>
 </div>
 <div>
-<h4>Kontakt</h4>
-<a href="/kontakt.html">Beratung anfragen</a>
+<h4 data-i18n="contact">Kontakt</h4>
+<a href="/kontakt.html" data-i18n="requestAdvice">Beratung anfragen</a>
 <a href="mailto:info@steuerberatung.ch">info@steuerberatung.ch</a>
 </div>
 </div>
 <div class="container footer-bottom">
-<p class="muted">© 2026 steuerberatung.ch · Unabhängige Steuer-Information &amp; Vermittlung. steuerberatung.ch erbringt keine individuelle Steuer- oder Rechtsberatung. Die Beratung erfolgt ausschliesslich durch die vermittelten Fachpersonen.</p>
+<p class="muted" data-i18n="disclaimer">© 2026 steuerberatung.ch · Unabhängige Steuer-Information &amp; Vermittlung. steuerberatung.ch erbringt keine individuelle Steuer- oder Rechtsberatung. Die Beratung erfolgt ausschliesslich durch die vermittelten Fachpersonen.</p>
 </div>
 </footer>
 <script src="/assets/endpoint.js"></script>
