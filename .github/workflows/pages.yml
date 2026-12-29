@@ -68,6 +68,8 @@ jobs:
         run: python3 scripts/test_lead_server.py
       - name: Gate — deployed lead-server build identity (t_2cda3d42)
         run: python3 scripts/test_lead_health.py
+      - name: Gate — end-to-end pipeline health probe (t_a2d35b9d)
+        run: python3 scripts/test_pipeline_health.py
       - name: Gate — concurrent lead notifications do not block requests (t_03ffa0b6)
         run: python3 scripts/test_lead_concurrency.py
       - name: Gate — optional lead-CTA message contract (t_01023cf1)

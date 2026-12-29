@@ -2,6 +2,7 @@ import http.client
 import json
 import threading
 import unittest
+import urllib.error
 from unittest import mock
 
 import lead_server
@@ -42,6 +43,42 @@ class InvalidLocationTest(unittest.TestCase):
 
     def post_loc(self, loc):
         return self.post_tax({"loc": loc})
+
+    def get_loc(self, q="Kaiseraugst"):
+        connection = http.client.HTTPConnection(
+            "127.0.0.1", self.server.server_address[1], timeout=5
+        )
+        try:
+            connection.request("GET", "/api/tax/locations?q=" + q)
+            response = connection.getresponse()
+            return response.status, json.loads(response.read().decode())
+        finally:
+            connection.close()
+
+    def test_tax_upstream_failure_returns_503_estimate_only_reason(self):
+        with mock.patch.object(
+            lead_server, "_estv",
+            side_effect=urllib.error.URLError("HTTP Error 403: Forbidden"),
+        ):
+            status, payload = self.post_tax(
+                {"loc": 430300000, "year": 2026, "rel": 1,
+                 "confession": "NONE", "children": [], "taxable": 85000,
+                 "fortune": 100000},
+                origin="https://steuerberatung.ch",
+            )
+        self.assertEqual(status, 503)
+        self.assertEqual(payload["error"], "official_tax_unavailable")
+        self.assertIn("estimate-only", payload["detail"])
+
+    def test_locations_upstream_failure_returns_503_estimate_only_reason(self):
+        with mock.patch.object(
+            lead_server, "_estv",
+            side_effect=urllib.error.URLError("HTTP Error 403: Forbidden"),
+        ):
+            status, payload = self.get_loc()
+        self.assertEqual(status, 503)
+        self.assertEqual(payload["error"], "official_tax_unavailable")
+        self.assertIn("estimate-only", payload["detail"])
 
     def test_cross_origin_tax_post_is_rejected_before_upstream(self):
         with mock.patch.object(
