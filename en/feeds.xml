@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+<title>Steuerberatung.ch — Guides</title>
+<link>https://steuerberatung.ch/en/</link>
+<description>Independent Swiss tax guides in English.</description>
+<language>en</language>
+<lastBuildDate>Fri, 25 Dec 2026 00:00:00 +0000</lastBuildDate>
+<item>
+<title>Tax top-up after assessment: why the bill rises</title>
+<link>https://steuerberatung.ch/en/steuer-nachzahlung-veranlagung.html</link>
+<guid isPermaLink="true">https://steuerberatung.ch/en/steuer-nachzahlung-veranlagung.html</guid>
+<pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
+<description>Instalments, final bill and top-up: why an assessment can come out higher than instalment bills – and what options remain.</description>
+</item>
+<item>
+<title>Source tax or regular assessment: is applying worthwhile?</title>
+<link>https://steuerberatung.ch/en/quellensteuer-nachtraegliche-veranlagung.html</link>
+<guid isPermaLink="true">https://steuerberatung.ch/en/quellensteuer-nachtraegliche-veranlagung.html</guid>
+<pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+<description>Retrospective regular assessment for B/C permit holders: mandatory from CHF 120,000, applicable by 31 March. How source-tax payers reclaim overpaid tax – with a worked example by canton.</description>
+</item>
+<item>
+<title>VAT option: no New Year's Eve deadline — how the switch really works</title>
+<link>https://steuerberatung.ch/en/mwst-option-wechsel-frist-31-dezember.html</link>
+<guid isPermaLink="true">https://steuerberatung.ch/en/mwst-option-wechsel-frist-31-dezember.html</guid>
+<pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+<description>Many SMEs believe the VAT option must be declared to the ESTV before 1 January. That is not right: Art. 22 of the VAT Act knows no New Year's Eve deadline. How the option works per service, what it costs and when it pays off.</description>
+</item>
+</channel>
+</rss>

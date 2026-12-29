@@ -133,6 +133,10 @@
 .search-box input[type=search]:focus{outline:none;border-color:var(--green,#2e7d4f)}
 .search-all{font-size:.9rem;color:#556;display:flex;gap:6px;align-items:center;cursor:pointer}
 .search-count{margin:10px 0 2px;font-size:.9rem;color:#667;min-height:1.2em}
+.search-more{display:block;margin:16px auto;padding:10px 18px;border:1px solid var(--green,#2e7d4f);border-radius:8px;background:#f4f8f4;color:var(--green,#2e7d4f);font-weight:600;cursor:pointer}
+.search-more:hover:not(:disabled){background:#e6f0e8}
+.search-more:disabled{cursor:default;opacity:.7}
+.search-more[hidden]{display:none}
 .search-chips{margin:6px 0 14px;font-size:.9rem;color:#667}
 .search-chip{border:1px solid var(--border,#d7e0d8);background:#f4f8f4;border-radius:999px;padding:4px 12px;margin:2px 4px 2px 0;font-size:.85rem;cursor:pointer}
 .search-chip:hover{background:#e6f0e8}

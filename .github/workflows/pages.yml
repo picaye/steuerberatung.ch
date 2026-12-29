@@ -200,6 +200,9 @@ jobs:
           # keyLocation check. It survived earlier deploys only as a
           # leftover artifact; a clean publish deleted it (t_32a2a8c3).
           cp sitemap.xml sitemap-*.xml feeds.xml atom.xml _headers *.txt dist/
+          cp en/feeds.xml en/atom.xml dist/en/
+          cp fr/feeds.xml fr/atom.xml dist/fr/
+          cp it/feeds.xml it/atom.xml dist/it/
           # manifest.webmanifest is a root-level publish target (t_2b6a298b):
           # the copy step above is an explicit allowlist, so a new root file
           # must be named here or it silently never reaches the live site.
@@ -337,6 +340,10 @@ jobs:
           python3 scripts/gen_feeds.py --output-dir "$tmp"
           diff -u feeds.xml "$tmp/feeds.xml"
           diff -u atom.xml "$tmp/atom.xml"
+          for lang in en fr it; do
+            diff -u "$lang/feeds.xml" "$tmp/$lang/feeds.xml"
+            diff -u "$lang/atom.xml" "$tmp/$lang/atom.xml"
+          done
       - name: Gate — Content-Security-Policy headers (t_55c0759f)
         run: python3 scripts/test_security_headers.py
       - name: Gate — llms.txt catalogue drift (t_f99c4c82)

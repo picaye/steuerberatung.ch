@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+<title>Steuerberatung.ch — Guides</title>
+<link>https://steuerberatung.ch/fr/</link>
+<description>Guides fiscaux suisses indépendants en français.</description>
+<language>fr</language>
+<lastBuildDate>Fri, 25 Dec 2026 00:00:00 +0000</lastBuildDate>
+<item>
+<title>Complément d’impôt après taxation : pourquoi la facture augmente</title>
+<link>https://steuerberatung.ch/fr/steuer-nachzahlung-veranlagung.html</link>
+<guid isPermaLink="true">https://steuerberatung.ch/fr/steuer-nachzahlung-veranlagung.html</guid>
+<pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
+<description>Versements à compte, facture finale et complément : pourquoi la taxation peut dépasser les versements – et quelles options restent.</description>
+</item>
+<item>
+<title>Impôt à la source ou taxation ordinaire : vaut-il la peine de demander ?</title>
+<link>https://steuerberatung.ch/fr/quellensteuer-nachtraegliche-veranlagung.html</link>
+<guid isPermaLink="true">https://steuerberatung.ch/fr/quellensteuer-nachtraegliche-veranlagung.html</guid>
+<pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+<description>Taxation ordinaire rétrospective pour titulaires B/C : obligatoire dès CHF 120'000, demande jusqu’au 31 mars. Comment récupérer l’impôt trop perçu – avec exemple chiffré par canton.</description>
+</item>
+<item>
+<title>Option TVA : pas de deadline de la Saint-Sylvestre — comment fonctionne vraiment le changement</title>
+<link>https://steuerberatung.ch/fr/mwst-option-wechsel-frist-31-dezember.html</link>
+<guid isPermaLink="true">https://steuerberatung.ch/fr/mwst-option-wechsel-frist-31-dezember.html</guid>
+<pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+<description>De nombreux PME pensent que l'option TVA doit être déclarée à l'AFC avant le 1er janvier. C'est inexact : l'art. 22 de la LTVA ne connaît pas de deadline de la Saint-Sylvestre. Comment l'option fonctionne par prestation, ce qu'elle coûte et quand elle en vaut la peine.</description>
+</item>
+</channel>
+</rss>

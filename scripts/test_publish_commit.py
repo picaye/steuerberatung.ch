@@ -88,23 +88,32 @@ def _make_repo(root: Path) -> Path:
         shutil.copy(HERE / s, repo / "scripts" / s)
     # Minimal published article stream for the real gen_feeds integration.
     # gen_latest only sees tracked files, so these are committed by the seed
-    # commit below; all are present in sitemap-de.xml as required.
-    for n, (day, slug) in enumerate((("2026-12-01", "guide-alpha"),
-                                     ("2026-12-02", "guide-beta"),
-                                     ("2026-12-03", "guide-gamma"),
-                                     ("2026-12-04", "guide-delta")), 1):
+    # commit below; all are present in the matching sitemap as required.
+    guides = (("2026-12-01", "guide-alpha"), ("2026-12-02", "guide-beta"),
+              ("2026-12-03", "guide-gamma"), ("2026-12-04", "guide-delta"))
+    for n, (day, slug) in enumerate(guides, 1):
         page = (f'<!doctype html><html><head><script type="application/ld+json">'
                 f'{{"@type":"Article","slug":"{slug}.html","headline":"Guide {n}",'
                 f'"description":"Test guide","datePublished":"{day}"}}'
                 '</script></head><body>{slug}</body></html>\n')
         (repo / f"{slug}.html").write_text(page, encoding="utf-8")
-    locs = "".join(f"<url><loc>https://steuerberatung.ch/{slug}.html</loc></url>"
-                   for slug in ("guide-alpha", "guide-beta", "guide-gamma", "guide-delta"))
-    (repo / "sitemap-de.xml").write_text(
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + locs +
-        '</urlset>\n', encoding="utf-8")
-    (repo / "feeds.xml").write_text("<stale/>\n", encoding="utf-8")
-    (repo / "atom.xml").write_text("<stale/>\n", encoding="utf-8")
+        for lang in ("en", "fr", "it"):
+            (repo / lang).mkdir(exist_ok=True)
+            if n <= 3:
+                (repo / lang / f"{slug}.html").write_text(page, encoding="utf-8")
+    for lang in ("de", "en", "fr", "it"):
+        prefix = "" if lang == "de" else f"{lang}/"
+        locs = "".join(
+            f"<url><loc>https://steuerberatung.ch/{prefix}{slug}.html</loc></url>"
+            for _, slug in guides
+        )
+        (repo / f"sitemap-{lang}.xml").write_text(
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + locs +
+            '</urlset>\n', encoding="utf-8")
+        for name in ("feeds.xml", "atom.xml"):
+            target = repo / prefix / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("<stale/>\n", encoding="utf-8")
     return repo
 
 
@@ -175,7 +184,6 @@ def main() -> int:
             for p in [f"{slug}.html", "index.html", "ratgeber.html",
                       "en/index.html", "en/ratgeber.html", f"en/{slug}.html",
                       "data/content-research.jsonl",
-                      "sitemap-en.xml", "sitemap-fr.xml", "sitemap-it.xml",
                       "fr/index.html", f"fr/{slug}.html", "fr/ratgeber.html",
                       "it/index.html", f"it/{slug}.html", "it/ratgeber.html",
                       "assets/search-index.js"]:
@@ -201,8 +209,10 @@ def main() -> int:
             msg = _git(repo, "log", "-1", "--format=%s").strip()
             assert msg == f"content: {slug} (de,en,fr,it) (t_fcff6abc)", msg
             files = set(_git(repo, "show", "--name-only", "--format=", "HEAD").split())
+            feed_files = {"feeds.xml", "atom.xml", "en/feeds.xml", "en/atom.xml",
+                          "fr/feeds.xml", "fr/atom.xml", "it/feeds.xml", "it/atom.xml"}
             assert files == {f"{slug}.html", "index.html", "data/content-research.jsonl",
-                             "feeds.xml", "atom.xml"}, files
+                             *feed_files}, files
             assert (repo / "unrelated.txt").exists()  # untouched, still untracked
             rss = (repo / "feeds.xml").read_text(encoding="utf-8")
             atom = (repo / "atom.xml").read_text(encoding="utf-8")
@@ -210,7 +220,9 @@ def main() -> int:
             assert f"https://steuerberatung.ch/{slug}.html" in atom
             assert "04 Dec 2026" in rss
             assert "2026-12-04" in atom
-            results.append(("C5", "real content commit lands stamped, stages the exact file set, and regenerates both feeds"))
+            for lang in ("en", "fr", "it"):
+                assert f"https://steuerberatung.ch/{lang}/guide-beta.html" in (repo / lang / "feeds.xml").read_text(encoding="utf-8")
+            results.append(("C5", "real content commit lands stamped, stages the exact file set, and regenerates all eight localized feeds"))
 
             # C6 search-index behaviour
             (repo / "assets/search-index.js").write_text("// idx\n")

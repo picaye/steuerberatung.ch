@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Generate RSS 2.0 and Atom feeds from the published German guide stream.
+"""Generate localized RSS 2.0 and Atom feeds from the published guide stream.
 
-The source is deliberately the same Article metadata used by the homepage
-"latest" strips (scripts/gen_latest.py), intersected with sitemap-de.xml.  Draft
-and pending queue records are therefore excluded by the existing publishing
-guards rather than by a second, divergent content pipeline.
+Each locale uses the same Article metadata as its homepage latest strip,
+intersected with its own sitemap. Draft and pending queue records are excluded
+by the existing publishing guards rather than by a second content pipeline.
 """
 from __future__ import annotations
 
@@ -14,20 +13,43 @@ import sys
 import xml.etree.ElementTree as ET
 from email.utils import format_datetime
 from pathlib import Path
-from urllib.parse import urlparse
-from xml.sax.saxutils import escape
 
 import gen_latest
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://steuerberatung.ch"
 PUBLISHER = "Steuerberatung.ch"
-RSS_PATH = ROOT / "feeds.xml"
-ATOM_PATH = ROOT / "atom.xml"
+LANGS = ("de", "en", "fr", "it")
+LOCALES = {
+    "de": {
+        "prefix": "", "language": "de-CH",
+        "title": "Steuerberatung.ch — Ratgeber",
+        "description": "Unabhängige Steuer-Ratgeber für die Schweiz auf Deutsch.",
+    },
+    "en": {
+        "prefix": "en/", "language": "en",
+        "title": "Steuerberatung.ch — Guides",
+        "description": "Independent Swiss tax guides in English.",
+    },
+    "fr": {
+        "prefix": "fr/", "language": "fr",
+        "title": "Steuerberatung.ch — Guides",
+        "description": "Guides fiscaux suisses indépendants en français.",
+    },
+    "it": {
+        "prefix": "it/", "language": "it",
+        "title": "Steuerberatung.ch — Guide",
+        "description": "Guide fiscali svizzeri indipendenti in italiano.",
+    },
+}
 
 
-def sitemap_locations() -> set[str]:
-    tree = ET.parse(ROOT / "sitemap-de.xml")
+def hub(lang: str) -> str:
+    return SITE + "/" + LOCALES[lang]["prefix"]
+
+
+def sitemap_locations(lang: str) -> set[str]:
+    tree = ET.parse(ROOT / f"sitemap-{lang}.xml")
     namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
     return {
         element.findtext(namespace + "loc", "").strip()
@@ -35,17 +57,19 @@ def sitemap_locations() -> set[str]:
     }
 
 
-def current_guides(limit: int = 3) -> list[dict]:
-    locations = sitemap_locations()
+def current_guides(lang: str, limit: int = 3) -> list[dict]:
+    locations = sitemap_locations(lang)
     selected = []
-    for article in gen_latest.collect("de"):
-        url = SITE + "/" + article["slug"]
+    for article in gen_latest.collect(lang):
+        url = hub(lang) + article["slug"]
         if url in locations:
             selected.append({**article, "url": url})
             if len(selected) == limit:
                 break
     if len(selected) != limit:
-        raise RuntimeError(f"Expected {limit} published sitemap guides, found {len(selected)}")
+        raise RuntimeError(
+            f"Expected {limit} published {lang} sitemap guides, found {len(selected)}"
+        )
     return selected
 
 
@@ -53,16 +77,17 @@ def publication_date(article: dict) -> dt.date:
     return dt.date.fromisoformat(article["date"][:10])
 
 
-def rss_feed(articles: list[dict]) -> str:
+def rss_feed(articles: list[dict], lang: str) -> str:
+    locale = LOCALES[lang]
     newest = max(publication_date(article) for article in articles)
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<rss version="2.0">',
         "<channel>",
-        "<title>Steuerberatung.ch — Ratgeber</title>",
-        f"<link>{SITE}/</link>",
-        "<description>Unabhängige Steuer-Ratgeber für die Schweiz auf Deutsch.</description>",
-        "<language>de-CH</language>",
+        f"<title>{locale['title']}</title>",
+        f"<link>{hub(lang)}</link>",
+        f"<description>{locale['description']}</description>",
+        f"<language>{locale['language']}</language>",
         f"<lastBuildDate>{format_datetime(dt.datetime.combine(newest, dt.time(), dt.timezone.utc))}</lastBuildDate>",
     ]
     for article in articles:
@@ -82,18 +107,26 @@ def rss_feed(articles: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def atom_feed(articles: list[dict]) -> str:
+def escape(value: str) -> str:
+    return (
+        value.replace("&", "&amp;").replace("<", "&lt;")
+        .replace(">", "&gt;").replace('"', "&quot;")
+    )
+
+
+def atom_feed(articles: list[dict], lang: str) -> str:
+    locale = LOCALES[lang]
     newest = max(publication_date(article) for article in articles)
     updated = dt.datetime.combine(
         newest, dt.time(), dt.timezone.utc
     ).isoformat().replace("+00:00", "Z")
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="de-CH">',
-        "<title>Steuerberatung.ch — Ratgeber</title>",
-        f'<link href="{SITE}/" rel="alternate"/>',
-        f'<link href="{SITE}/atom.xml" rel="self" type="application/atom+xml"/>',
-        f"<id>{SITE}/</id>",
+        f'<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{locale["language"]}">',
+        f"<title>{locale['title']}</title>",
+        f'<link href="{hub(lang)}" rel="alternate"/>',
+        f'<link href="{hub(lang)}atom.xml" rel="self" type="application/atom+xml"/>',
+        f"<id>{hub(lang)}</id>",
         f"<updated>{updated}</updated>",
         f"<author><name>{PUBLISHER}</name></author>",
     ]
@@ -121,19 +154,22 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--output-dir",
         default=str(ROOT),
-        help="directory for feeds.xml and atom.xml (default: repository root)",
+        help="directory for locale feed files (default: repository root)",
     )
     args = parser.parse_args(argv)
     output_dir = Path(args.output_dir)
     try:
         output_dir.mkdir(parents=True, exist_ok=True)
-        articles = current_guides()
-        (output_dir / "feeds.xml").write_text(rss_feed(articles), encoding="utf-8")
-        (output_dir / "atom.xml").write_text(atom_feed(articles), encoding="utf-8")
+        for lang in LANGS:
+            articles = current_guides(lang)
+            target = output_dir / LOCALES[lang]["prefix"]
+            target.mkdir(parents=True, exist_ok=True)
+            (target / "feeds.xml").write_text(rss_feed(articles, lang), encoding="utf-8")
+            (target / "atom.xml").write_text(atom_feed(articles, lang), encoding="utf-8")
     except (OSError, RuntimeError, ET.ParseError) as exc:
         print(f"gen_feeds: {exc}", file=sys.stderr)
         return 2
-    print(f"gen_feeds: wrote {len(articles)} RSS + Atom guides to {output_dir}")
+    print(f"gen_feeds: wrote 3 RSS + Atom guides for each of {len(LANGS)} locales to {output_dir}")
     return 0
 
 

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="fr">
+<title>Steuerberatung.ch — Guides</title>
+<link href="https://steuerberatung.ch/fr/" rel="alternate"/>
+<link href="https://steuerberatung.ch/fr/atom.xml" rel="self" type="application/atom+xml"/>
+<id>https://steuerberatung.ch/fr/</id>
+<updated>2026-12-25T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<entry>
+<title>Complément d’impôt après taxation : pourquoi la facture augmente</title>
+<link href="https://steuerberatung.ch/fr/steuer-nachzahlung-veranlagung.html"/>
+<id>https://steuerberatung.ch/fr/steuer-nachzahlung-veranlagung.html</id>
+<published>2026-12-25T00:00:00Z</published>
+<updated>2026-12-25T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<summary>Versements à compte, facture finale et complément : pourquoi la taxation peut dépasser les versements – et quelles options restent.</summary>
+</entry>
+<entry>
+<title>Impôt à la source ou taxation ordinaire : vaut-il la peine de demander ?</title>
+<link href="https://steuerberatung.ch/fr/quellensteuer-nachtraegliche-veranlagung.html"/>
+<id>https://steuerberatung.ch/fr/quellensteuer-nachtraegliche-veranlagung.html</id>
+<published>2026-12-22T00:00:00Z</published>
+<updated>2026-12-22T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<summary>Taxation ordinaire rétrospective pour titulaires B/C : obligatoire dès CHF 120'000, demande jusqu’au 31 mars. Comment récupérer l’impôt trop perçu – avec exemple chiffré par canton.</summary>
+</entry>
+<entry>
+<title>Option TVA : pas de deadline de la Saint-Sylvestre — comment fonctionne vraiment le changement</title>
+<link href="https://steuerberatung.ch/fr/mwst-option-wechsel-frist-31-dezember.html"/>
+<id>https://steuerberatung.ch/fr/mwst-option-wechsel-frist-31-dezember.html</id>
+<published>2026-12-21T00:00:00Z</published>
+<updated>2026-12-21T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<summary>De nombreux PME pensent que l'option TVA doit être déclarée à l'AFC avant le 1er janvier. C'est inexact : l'art. 22 de la LTVA ne connaît pas de deadline de la Saint-Sylvestre. Comment l'option fonctionne par prestation, ce qu'elle coûte et quand elle en vaut la peine.</summary>
+</entry>
+</feed>

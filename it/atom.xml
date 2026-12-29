@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="it">
+<title>Steuerberatung.ch — Guide</title>
+<link href="https://steuerberatung.ch/it/" rel="alternate"/>
+<link href="https://steuerberatung.ch/it/atom.xml" rel="self" type="application/atom+xml"/>
+<id>https://steuerberatung.ch/it/</id>
+<updated>2026-12-25T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<entry>
+<title>Supplemento d’imposta dopo la tassazione: perché la fattura aumenta</title>
+<link href="https://steuerberatung.ch/it/steuer-nachzahlung-veranlagung.html"/>
+<id>https://steuerberatung.ch/it/steuer-nachzahlung-veranlagung.html</id>
+<published>2026-12-25T00:00:00Z</published>
+<updated>2026-12-25T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<summary>Rate, conto finale e supplemento: perché la tassazione può superare le rate – e quali opzioni restano.</summary>
+</entry>
+<entry>
+<title>Imposta alla fonte o tassazione ordinaria: conviene presentare domanda?</title>
+<link href="https://steuerberatung.ch/it/quellensteuer-nachtraegliche-veranlagung.html"/>
+<id>https://steuerberatung.ch/it/quellensteuer-nachtraegliche-veranlagung.html</id>
+<published>2026-12-22T00:00:00Z</published>
+<updated>2026-12-22T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<summary>Tassazione ordinaria retrospettiva per titolari B/C: obbligatoria da CHF 120'000, domanda entro il 31 marzo. Come recuperare le imposte pagate in eccesso – con esempio numerico per cantone.</summary>
+</entry>
+<entry>
+<title>Opzione IVA: nessuna scadenza di San Silvestro — come funziona davvero il passaggio</title>
+<link href="https://steuerberatung.ch/it/mwst-option-wechsel-frist-31-dezember.html"/>
+<id>https://steuerberatung.ch/it/mwst-option-wechsel-frist-31-dezember.html</id>
+<published>2026-12-21T00:00:00Z</published>
+<updated>2026-12-21T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<summary>Molte PMI credono che l'opzione IVA debba essere dichiarata all'UFF prima del 1° gennaio. Non è così: l'art. 22 della LIVA non prevede alcuna scadenza di San Silvestro. Come funziona l'opzione per prestazione, cosa costa e quando conviene.</summary>
+</entry>
+</feed>

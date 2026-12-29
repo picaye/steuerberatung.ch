@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate /llms.txt from published Article pages and their canonical URLs."""
+"""Generate /llms.txt from published Article and canton WebPage pages."""
 from __future__ import annotations
 
 import argparse
@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = (("de", ""), ("en", "en/"), ("fr", "fr/"), ("it", "it/"))
 LANG_CODES = tuple(lang for lang, _ in LANGS)
+EXPECTED_ARTICLES = 204
+EXPECTED_KANTON = 104
 
 
 def html_files():
@@ -33,24 +35,34 @@ def lang_for(path: Path) -> str:
 
 def records():
     found = []
+    article_count = 0
+    kanton_count = 0
     for path in html_files():
-        if "kanton" in path.relative_to(ROOT).parts:
-            continue
+        is_kanton = "kanton" in path.relative_to(ROOT).parts
         text = path.read_text(encoding="utf-8")
         head = text[:2000]
         if 'name="robots"' in head and "noindex" in head:
             continue
-        if '"@type": "Article"' not in text and '"@type":"Article"' not in text:
+        has_article = '"@type": "Article"' in text or '"@type":"Article"' in text
+        if not is_kanton and not has_article:
+            continue
+        if is_kanton and '"@type": "WebPage"' not in text and '"@type":"WebPage"' not in text:
             continue
         canonical = re.search(r'<link rel="canonical" href="([^"]+)"', text)
         heading = re.search(r"<h1[^>]*>(.*?)</h1>", text, re.S)
         if not canonical or not heading:
-            raise RuntimeError(f"Article without canonical/h1: {path}")
+            raise RuntimeError(f"Published catalogue page without canonical/h1: {path}")
         title = html.unescape(re.sub(r"<[^>]+>", "", heading.group(1))).strip()
         title = re.sub(r"\s+", " ", title)
         found.append((lang_for(path), title, canonical.group(1)))
-    if len(found) != 204:
-        raise RuntimeError(f"Expected 204 Article pages, found {len(found)}")
+        if is_kanton:
+            kanton_count += 1
+        else:
+            article_count += 1
+    if article_count != EXPECTED_ARTICLES:
+        raise RuntimeError(f"Expected {EXPECTED_ARTICLES} Article pages, found {article_count}")
+    if kanton_count != EXPECTED_KANTON:
+        raise RuntimeError(f"Expected {EXPECTED_KANTON} canton WebPage guides, found {kanton_count}")
     return found
 
 
@@ -59,7 +71,7 @@ def render(rows):
         "# Steuerberatung.ch published guides",
         "",
         "Multilingual Swiss tax guides published on steuerberatung.ch.",
-        "This catalogue is generated from the published Article pages and their canonical URLs.",
+        "This catalogue is generated from published Article and canton WebPage pages and their canonical URLs.",
         "",
     ]
     for lang, _prefix in LANGS:
@@ -110,4 +122,4 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

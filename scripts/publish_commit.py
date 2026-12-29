@@ -106,7 +106,12 @@ PUBLISH_CARD = "t_fcff6abc"
 CARD_RE = re.compile(r"\bt_[0-9a-f]{8}\b")
 
 SEARCH_INDEX_PATH = "assets/search-index.js"
-FEED_PATHS = ["feeds.xml", "atom.xml"]
+FEED_PATHS = [
+    "feeds.xml", "atom.xml",
+    "en/feeds.xml", "en/atom.xml",
+    "fr/feeds.xml", "fr/atom.xml",
+    "it/feeds.xml", "it/atom.xml",
+]
 FEED_GENERATOR = "scripts/gen_feeds.py"
 
 

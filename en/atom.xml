@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+<title>Steuerberatung.ch — Guides</title>
+<link href="https://steuerberatung.ch/en/" rel="alternate"/>
+<link href="https://steuerberatung.ch/en/atom.xml" rel="self" type="application/atom+xml"/>
+<id>https://steuerberatung.ch/en/</id>
+<updated>2026-12-25T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<entry>
+<title>Tax top-up after assessment: why the bill rises</title>
+<link href="https://steuerberatung.ch/en/steuer-nachzahlung-veranlagung.html"/>
+<id>https://steuerberatung.ch/en/steuer-nachzahlung-veranlagung.html</id>
+<published>2026-12-25T00:00:00Z</published>
+<updated>2026-12-25T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<summary>Instalments, final bill and top-up: why an assessment can come out higher than instalment bills – and what options remain.</summary>
+</entry>
+<entry>
+<title>Source tax or regular assessment: is applying worthwhile?</title>
+<link href="https://steuerberatung.ch/en/quellensteuer-nachtraegliche-veranlagung.html"/>
+<id>https://steuerberatung.ch/en/quellensteuer-nachtraegliche-veranlagung.html</id>
+<published>2026-12-22T00:00:00Z</published>
+<updated>2026-12-22T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<summary>Retrospective regular assessment for B/C permit holders: mandatory from CHF 120,000, applicable by 31 March. How source-tax payers reclaim overpaid tax – with a worked example by canton.</summary>
+</entry>
+<entry>
+<title>VAT option: no New Year's Eve deadline — how the switch really works</title>
+<link href="https://steuerberatung.ch/en/mwst-option-wechsel-frist-31-dezember.html"/>
+<id>https://steuerberatung.ch/en/mwst-option-wechsel-frist-31-dezember.html</id>
+<published>2026-12-21T00:00:00Z</published>
+<updated>2026-12-21T00:00:00Z</updated>
+<author><name>Steuerberatung.ch</name></author>
+<summary>Many SMEs believe the VAT option must be declared to the ESTV before 1 January. That is not right: Art. 22 of the VAT Act knows no New Year's Eve deadline. How the option works per service, what it costs and when it pays off.</summary>
+</entry>
+</feed>
