@@ -3,7 +3,7 @@
 
 POST /api/lead  -> stores lead in data/leads.jsonl, auto-replies to the sender,
                    notifies Pino by email (himalaya) AND Telegram, returns JSON.
-GET  /health    -> {"ok": true, "version": N}
+GET  /health    -> {"ok": true, "version": N, "build_sha": full git SHA}
 GET  /track     -> first-party pageview counter
 
 Auto-reply language follows the submitted `lang` field (de/en/fr/it).
@@ -23,6 +23,22 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer as HTTPServe
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
 DATA = os.path.join(BASE, "data", "leads.jsonl")
 ANALYTICS = os.path.join(BASE, "data", "analytics.jsonl")
+
+
+def _build_sha():
+    """Capture the commit served by this process at startup."""
+    try:
+        return subprocess.check_output(
+            ["git", "-C", BASE, "rev-parse", "HEAD"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+        ).strip()
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+BUILD_SHA = _build_sha()
 
 # The lead endpoint is public, so every accepted record costs an SMTP turn and
 # a support inbox follow-up. These limits are deliberately generous for real
@@ -810,7 +826,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/track":
             return self._track()
         if path == "/health":
-            return self._json(200, {"ok": True, "version": VERSION})
+            return self._json(
+                200, {"ok": True, "version": VERSION, "build_sha": BUILD_SHA}
+            )
         if path == "/api/tax/locations":
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             term = q.get("q", [""])[0]
