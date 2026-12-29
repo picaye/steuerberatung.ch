@@ -68,6 +68,10 @@ jobs:
         run: python3 scripts/test_lead_server.py
       - name: Gate — concurrent lead notifications do not block requests (t_03ffa0b6)
         run: python3 scripts/test_lead_concurrency.py
+      - name: Gate — optional lead-CTA message contract (t_01023cf1)
+        run: python3 scripts/test_lead_cta_message.py
+      - name: Gate — source-aware localized lead replies (t_4db8591e)
+        run: python3 scripts/test_lead_cta_reply.py
       - name: Gate — lead probe/spam rejection (2026-12-26 probe3 incident)
         # Public form abuse must be rejected before storage, SMTP auto-reply or
         # notification. Real leads and the tax API retain their existing path.
