@@ -111,6 +111,8 @@ jobs:
         run: python3 scripts/test_a3_regressions.py
       - name: Gate — localized capital-benefits engine-offline fallback (t_6336a11a)
         run: python3 scripts/test_bezugsrechner_offline.py
+      - name: Withdrawal savings presentation
+        run: python3 scripts/test_bezugsrechner_savings.py
       - name: Gate — agent-artifact gitignore rules (t_8965e490)
         # .hermes-patches-qa/ + journal/ slipped past the older .hermes-patches/
         # rule (fixed by 719f36c0). Agents run ad-hoc `git add -A` in this

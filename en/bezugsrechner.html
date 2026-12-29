@@ -86,7 +86,7 @@
   </div>
   <div class="container footer-bottom"><p>© 2026 steuerberatung.ch · Independent tax information &amp; partner mediation. steuerberatung.ch does not provide individual tax or legal advice. Advice is provided exclusively by the referred specialists.</p></div>
 </footer>
-<script>window.BR_I18N={"res_sep":"Separate tax (estimate)","res_per":"per withdrawal","res_tot":"Total with staggering","res_one":"Comparison: single withdrawal","res_save":"Saving from staggering","err":"Please enter a valid amount.","cta_msg":"I used the lump-sum withdrawal calculator: {amount}, {n} withdrawals, canton {canton}. I would like the schedule checked.","engine_offline":"The tax service is temporarily unavailable. Please try again later."};</script>
+<script>window.BR_I18N={"res_sep":"Separate tax (estimate)","res_per":"per withdrawal","res_tot":"Total with staggering","res_one":"Comparison: single withdrawal","res_save":"Saving from staggering","no_measurable_save":"No measurable saving from staggering.","err":"Please enter a valid amount.","cta_msg":"I used the lump-sum withdrawal calculator: {amount}, {n} withdrawals, canton {canton}. I would like the schedule checked.","engine_offline":"The tax service is temporarily unavailable. Please try again later."};</script>
 <script defer src="../assets/tax_engine_data.js?v=3"></script>
 <script defer src="../assets/tax_engine.js?v=3"></script>
 <script defer src="../assets/endpoint.js"></script>
@@ -127,7 +127,7 @@ function parseWholeAmount(value) {
     out.innerHTML = '<div class="br-res">'
       + '<div><h3>'+T('res_sep')+'</h3><p class="br-big">'+fmt(tot)+'</p><p>'+T('res_per')+': '+fmt(each)+' × '+n+'</p></div>'
       + '<div><h3>'+T('res_one')+'</h3><p>'+fmt(one)+'</p></div>'
-      + '<div><h3>'+T('res_save')+'</h3><p class="br-save">'+fmt(save)+'</p></div>'
+      + '<div><h3>'+T('res_save')+'</h3><p class="br-save">'+(save<=0?T('no_measurable_save'):fmt(save))+'</p></div>'
       + '</div>';
     var cta=document.getElementById('br-cta');
     if(cta){cta.hidden=false;var m=cta.querySelector('[name=message]');if(m&&!m.value)m.value=T('cta_msg').replace('{amount}',fmt(amt)).replace('{n}',n).replace('{canton}',cant);}

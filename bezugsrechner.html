@@ -86,7 +86,7 @@
   </div>
   <div class="container footer-bottom"><p>© 2026 steuerberatung.ch · Unabhängige Steuer-Information &amp; Vermittlung. steuerberatung.ch erbringt keine individuelle Steuer- oder Rechtsberatung. Die Beratung erfolgt ausschliesslich durch die vermittelten Fachpersonen.</p></div>
 </footer>
-<script>window.BR_I18N={"res_sep":"Getrennte Steuer (Richtwert)","res_per":"pro Bezug","res_tot":"Gesamt bei Staffelung","res_one":"Vergleich: ein einziger Bezug","res_save":"Ersparnis durch Staffelung","err":"Bitte gültigen Betrag eingeben.","cta_msg":"Ich habe den Kapitalbezugsrechner benutzt: {amount}, {n} Bezüge, Kanton {canton}. Ich möchte den Zeitplan prüfen lassen.","engine_offline":"Der Steuer-Service ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut."};</script>
+<script>window.BR_I18N={"res_sep":"Getrennte Steuer (Richtwert)","res_per":"pro Bezug","res_tot":"Gesamt bei Staffelung","res_one":"Vergleich: ein einziger Bezug","res_save":"Ersparnis durch Staffelung","no_measurable_save":"Keine messbare Ersparnis durch Staffelung.","err":"Bitte gültigen Betrag eingeben.","cta_msg":"Ich habe den Kapitalbezugsrechner benutzt: {amount}, {n} Bezüge, Kanton {canton}. Ich möchte den Zeitplan prüfen lassen.","engine_offline":"Der Steuer-Service ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut."};</script>
 <script defer src="assets/tax_engine_data.js?v=3"></script>
 <script defer src="assets/tax_engine.js?v=3"></script>
 <script defer src="assets/endpoint.js"></script>
@@ -127,7 +127,7 @@ function parseWholeAmount(value) {
     out.innerHTML = '<div class="br-res">'
       + '<div><h3>'+T('res_sep')+'</h3><p class="br-big">'+fmt(tot)+'</p><p>'+T('res_per')+': '+fmt(each)+' × '+n+'</p></div>'
       + '<div><h3>'+T('res_one')+'</h3><p>'+fmt(one)+'</p></div>'
-      + '<div><h3>'+T('res_save')+'</h3><p class="br-save">'+fmt(save)+'</p></div>'
+      + '<div><h3>'+T('res_save')+'</h3><p class="br-save">'+(save<=0?T('no_measurable_save'):fmt(save))+'</p></div>'
       + '</div>';
     var cta=document.getElementById('br-cta');
     if(cta){cta.hidden=false;var m=cta.querySelector('[name=message]');if(m&&!m.value)m.value=T('cta_msg').replace('{amount}',fmt(amt)).replace('{n}',n).replace('{canton}',cant);}

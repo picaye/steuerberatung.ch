@@ -86,7 +86,7 @@
   </div>
   <div class="container footer-bottom"><p>© 2026 steuerberatung.ch · Information fiscale indépendante &amp; médiation. steuerberatung.ch ne fournit pas de conseil fiscal ou juridique individuel. Le conseil est fourni exclusivement par les spécialistes mandatés.</p></div>
 </footer>
-<script>window.BR_I18N={"res_sep":"Impôt séparé (estimation)","res_per":"par retrait","res_tot":"Total avec échelonnement","res_one":"Comparaison : un seul retrait","res_save":"Économie par échelonnement","err":"Veuillez saisir un montant valide.","cta_msg":"J’ai utilisé le calculateur de prestations en capital : {amount}, {n} retraits, canton {canton}. Je souhaite faire vérifier le calendrier.","engine_offline":"Le service fiscal est temporairement indisponible. Veuillez réessayer plus tard."};</script>
+<script>window.BR_I18N={"res_sep":"Impôt séparé (estimation)","res_per":"par retrait","res_tot":"Total avec échelonnement","res_one":"Comparaison : un seul retrait","res_save":"Économie par échelonnement","no_measurable_save":"Aucune économie mesurable grâce à l’échelonnement.","err":"Veuillez saisir un montant valide.","cta_msg":"J’ai utilisé le calculateur de prestations en capital : {amount}, {n} retraits, canton {canton}. Je souhaite faire vérifier le calendrier.","engine_offline":"Le service fiscal est temporairement indisponible. Veuillez réessayer plus tard."};</script>
 <script defer src="../assets/tax_engine_data.js?v=3"></script>
 <script defer src="../assets/tax_engine.js?v=3"></script>
 <script defer src="../assets/endpoint.js"></script>
@@ -127,7 +127,7 @@ function parseWholeAmount(value) {
     out.innerHTML = '<div class="br-res">'
       + '<div><h3>'+T('res_sep')+'</h3><p class="br-big">'+fmt(tot)+'</p><p>'+T('res_per')+': '+fmt(each)+' × '+n+'</p></div>'
       + '<div><h3>'+T('res_one')+'</h3><p>'+fmt(one)+'</p></div>'
-      + '<div><h3>'+T('res_save')+'</h3><p class="br-save">'+fmt(save)+'</p></div>'
+      + '<div><h3>'+T('res_save')+'</h3><p class="br-save">'+(save<=0?T('no_measurable_save'):fmt(save))+'</p></div>'
       + '</div>';
     var cta=document.getElementById('br-cta');
     if(cta){cta.hidden=false;var m=cta.querySelector('[name=message]');if(m&&!m.value)m.value=T('cta_msg').replace('{amount}',fmt(amt)).replace('{n}',n).replace('{canton}',cant);}
