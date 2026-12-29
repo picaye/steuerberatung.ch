@@ -1,10 +1,11 @@
-name: Queue guard (PR)
+name: Queue guard
 
-# gh#6: pages.yml only fires on push to main, so a PR introducing the
-# "pin without hold_until" pattern (or a duplicate/past-pin card) would
-# stay green until it merged and failed the deploy. This job asserts the
-# same queue integrity rules on every PR — read-only, no auto-fix.
+# Run the same read-only queue integrity gates on merged main pushes and PRs.
+# pages.yml only fires on push to main, while this workflow also catches the
+# "pin without hold_until" pattern before PR content reaches main.
 on:
+  push:
+    branches: ["main"]
   pull_request:
 
 permissions:
