@@ -177,6 +177,28 @@ jobs:
         # publish pair, pre-convention) — without the allowlist the gate is
         # permanently red on history the wrapper never produced.
         run: python3 scripts/uncarded_commits.py --repo . --ref HEAD -n 40 --allow-uncarded 00f11a0,1c3be26,261aa9d,55adcc1,b14c106,197daa6,a49d1ea
+      # Orphaned regression gates (t_e5e9effb): these scripts/test_*.py files
+      # were referenced by no workflow, so a re-introduced search result cap or
+      # a stale per-page sitemap lastmod could ship green. The hermetic ones
+      # gate here; test_tax_api_user_agent.py stays intentionally-local because
+      # it probes the live lead API, which is in estimate-only mode (503) since
+      # t_2f211e66.
+      - name: Gate — search reachability regression (t_75ebe4b7)
+        # The "search assets present" gate cannot see a re-introduced 15-result
+        # hard cap: every match must stay reachable via show-more.
+        run: python3 scripts/test_search_results.py
+      - name: Gate — per-page sitemap freshness (t_2260c1ca)
+        # The sitemap gate checks <loc> totals/duplicates, not per-page lastmod
+        # freshness; this gate fails on a stale page entry.
+        run: python3 scripts/test_sitemap_freshness.py
+      - name: Gate — llms.txt catalogue coverage (t_9dddeab1 t_315b1ee6)
+        # The byte-drift gate only diffs generated output; this adds the
+        # 77-links-per-locale and 26-canton-guide coverage checks.
+        run: python3 scripts/test_llms_drift.py
+      - name: Gate — publish queue stamp guards (t_6544e449)
+        run: python3 scripts/test_mark_published.py
+      - name: Gate — bounded analytics retention (t_bfaa43f7)
+        run: python3 scripts/test_analytics.py
       - name: Build public dist (exclude private data + server files)
         run: |
           mkdir -p dist/en dist/fr dist/it dist/assets dist/kanton dist/en/kanton dist/fr/kanton dist/it/kanton
