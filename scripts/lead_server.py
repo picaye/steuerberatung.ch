@@ -832,6 +832,11 @@ class Handler(BaseHTTPRequestHandler):
                 200, {"ok": True, "version": VERSION, "build_sha": BUILD_SHA}
             )
         if path == "/api/tax/locations":
+            # Same Origin allowlist as POST /api/tax: this is an unauthenticated
+            # cross-origin proxy to the federal ESTV service, so a hostile origin
+            # must be rejected before the query is parsed or tax_locations() runs.
+            if not origin_allowed(self.headers.get("Origin")):
+                return self._json(403, {"error": "request rejected"})
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             term = q.get("q", [""])[0]
             try:

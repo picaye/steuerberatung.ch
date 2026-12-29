@@ -3,6 +3,7 @@ import json
 import threading
 import unittest
 import urllib.error
+import urllib.parse
 from unittest import mock
 
 import lead_server
@@ -148,6 +149,81 @@ class InvalidLocationTest(unittest.TestCase):
                 status, payload = self.post_loc(loc)
                 self.assertEqual(status, 400)
                 self.assertEqual(payload, {"error": "unknown location"})
+
+
+class TaxLocationsOriginTest(unittest.TestCase):
+    """GET /api/tax/locations is a cross-origin ESTV proxy like POST /api/tax.
+
+    The 2026-12-29 live probes returned 200 with official Kaiseraugst
+    locations for Origin https://evil.example, so the locations path needs
+    the same Origin allowlist gate the tax POST already had.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.server = lead_server.HTTPServer(("127.0.0.1", 0), lead_server.Handler)
+        cls.server.daemon_threads = True
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join()
+
+    def get_locations(self, q="Kaiseraugst", origin=None):
+        connection = http.client.HTTPConnection(
+            "127.0.0.1", self.server.server_address[1], timeout=5
+        )
+        headers = {"User-Agent": "test-lead-server/1"}
+        if origin is not None:
+            headers["Origin"] = origin
+        try:
+            connection.request(
+                "GET", "/api/tax/locations?" + urllib.parse.urlencode({"q": q}),
+                headers=headers,
+            )
+            response = connection.getresponse()
+            return response.status, json.loads(response.read().decode())
+        finally:
+            connection.close()
+
+    def test_cross_origin_locations_get_is_rejected_before_upstream(self):
+        with mock.patch.object(
+            lead_server,
+            "tax_locations",
+            return_value=[{"id": 1, "name": "Kaiseraugst", "canton": "AG"}],
+        ) as locations:
+            status, payload = self.get_locations(origin="https://evil.example")
+        self.assertEqual(status, 403)
+        self.assertEqual(payload, {"error": "request rejected"})
+        locations.assert_not_called()
+
+    def test_allowlisted_locations_get_passes_the_origin_gate(self):
+        with mock.patch.object(
+            lead_server,
+            "tax_locations",
+            return_value=[{"id": 1, "name": "Kaiseraugst", "canton": "AG"}],
+        ) as locations:
+            status, payload = self.get_locations(
+                origin="https://steuerberatung.ch"
+            )
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["ok"])
+        self.assertEqual(
+            payload["locations"], [{"id": 1, "name": "Kaiseraugst", "canton": "AG"}]
+        )
+        locations.assert_called_once_with("Kaiseraugst", 2026)
+
+    def test_cross_origin_locations_without_q_is_still_rejected(self):
+        # The gate precedes input validation, so a hostile origin cannot use
+        # the locations path to probe query handling either.
+        with mock.patch.object(lead_server, "tax_locations") as locations:
+            status, payload = self.get_locations(q="", origin="https://evil.example")
+        self.assertEqual(status, 403)
+        self.assertEqual(payload, {"error": "request rejected"})
+        locations.assert_not_called()
 
 
 if __name__ == "__main__":
