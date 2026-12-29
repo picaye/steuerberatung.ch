@@ -66,6 +66,8 @@ jobs:
         # Non-numeric and fractional canton locations must be rejected locally
         # with JSON 400, not forwarded to ESTV and surfaced as Cloudflare 502.
         run: python3 scripts/test_lead_server.py
+      - name: Gate — deployed lead-server build identity (t_2cda3d42)
+        run: python3 scripts/test_lead_health.py
       - name: Gate — concurrent lead notifications do not block requests (t_03ffa0b6)
         run: python3 scripts/test_lead_concurrency.py
       - name: Gate — optional lead-CTA message contract (t_01023cf1)
