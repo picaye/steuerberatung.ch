@@ -47,6 +47,7 @@ GENERIC_MESSAGES = {
     "test", "test test", "test123", "hello", "hallo", "ciao", "bonjour",
     "salut", "buongiorno", "spam", "sample", "dummy",
 }
+LEAD_SOURCES = {"", "lead-cta", "advertising"}
 
 EMAIL_TO = "info@steuerberatung.ch"
 EMAIL_FROM = "info@steuerberatung.ch"
@@ -453,6 +454,7 @@ def validate_lead(data):
         message = _text(data.get("message"), 2000)
         lang = _text(data.get("lang"), 5).lower() or "de"
         page = _text(data.get("page"), 200)
+        source = _text(data.get("source"), 20).lower()
     except _InvalidInput:
         raise
     if not name or BLOCKED_NAME.match(name):
@@ -466,7 +468,9 @@ def validate_lead(data):
     # keep the original non-empty-message requirement. Empty CTA messages still
     # pass through _text(), while every non-empty message keeps the anti-spam
     # length and generic-content checks below.
-    optional_cta_message = data.get("source") == "lead-cta" and message == ""
+    if source not in LEAD_SOURCES:
+        raise _InvalidInput("unknown source")
+    optional_cta_message = source == "lead-cta" and message == ""
     if not optional_cta_message and (
             len(message) < 12 or message.lower() in GENERIC_MESSAGES):
         raise _InvalidInput("message must contain a real enquiry")
@@ -483,6 +487,7 @@ def validate_lead(data):
         "message": message,
         "lang": lang,
         "page": page,
+        "source": source,
         "consent": True,
         "consent_ts": consent_ts,
     }
@@ -594,6 +599,69 @@ REPLY = {
     },
 }
 
+CTA_REPLY = {
+    "de": {
+        "subject": "Ihre Steuer-Anfrage bei steuerberatung.ch",
+        "body": (
+            "Guten Tag {name}\n\n"
+            "Vielen Dank für Ihre Steuer-Anfrage über steuerberatung.ch.\n"
+            "Wir haben Ihre Angaben und Ihre Einwilligung erhalten.\n\n"
+            "Ihre Angaben:\n"
+            "  Kanton: {canton}\n"
+            "  Anliegen: {situation}\n\n"
+            "Wir prüfen Ihre Anfrage und melden uns mit einer Rückmeldung "
+            "zu Ihrem konkreten Anliegen.\n\n"
+            "Freundliche Grüsse\n"
+            "steuerberatung.ch"
+        ),
+    },
+    "en": {
+        "subject": "Your tax enquiry at steuerberatung.ch",
+        "body": (
+            "Hello {name}\n\n"
+            "Thank you for your tax enquiry via steuerberatung.ch.\n"
+            "We have received your details and your consent.\n\n"
+            "Your details:\n"
+            "  Canton: {canton}\n"
+            "  Request: {situation}\n\n"
+            "We will review your enquiry and respond with information "
+            "relevant to your question.\n\n"
+            "Kind regards\n"
+            "steuerberatung.ch"
+        ),
+    },
+    "fr": {
+        "subject": "Votre demande fiscale sur steuerberatung.ch",
+        "body": (
+            "Bonjour {name}\n\n"
+            "Merci beaucoup pour votre demande fiscale via steuerberatung.ch.\n"
+            "Nous avons reçu vos données et votre consentement.\n\n"
+            "Vos informations :\n"
+            "  Canton : {canton}\n"
+            "  Demande : {situation}\n\n"
+            "Nous examinerons votre demande et vous fournirons une réponse "
+            "pertinente à votre question.\n\n"
+            "Cordialement\n"
+            "steuerberatung.ch"
+        ),
+    },
+    "it": {
+        "subject": "La Sua richiesta fiscale su steuerberatung.ch",
+        "body": (
+            "Buongiorno {name}\n\n"
+            "Grazie per la Sua richiesta fiscale tramite steuerberatung.ch.\n"
+            "Abbiamo ricevuto i Suoi dati e il Suo consenso.\n\n"
+            "I Suoi dati:\n"
+            "  Cantone: {canton}\n"
+            "  Richiesta: {situation}\n\n"
+            "Convalideremo la richiesta e La contatteremo con una risposta "
+            "riguardante il Suo quesito.\n\n"
+            "Cordiali saluti\n"
+            "steuerberatung.ch"
+        ),
+    },
+}
+
 
 def _send_mail(to_addr, subject, body, reply_to=""):
     """Send via himalaya. Best-effort, never raises.
@@ -630,9 +698,10 @@ def _send_mail(to_addr, subject, body, reply_to=""):
 
 
 def auto_reply(lead):
-    """Send the acknowledgement to the enquirer in their own language."""
+    """Send the source-appropriate acknowledgement in the enquirer's language."""
     lang = (lead.get("lang") or "de").lower()[:2]
-    tpl = REPLY.get(lang, REPLY["de"])
+    templates = CTA_REPLY if lead.get("source") == "lead-cta" else REPLY
+    tpl = templates.get(lang, templates["de"])
     name = lead.get("name") or ""
     body = tpl["body"].format(
         name=name,
