@@ -20,6 +20,8 @@ import time
 import ipaddress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer as HTTPServer
 
+import analytics
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
 DATA = os.path.join(BASE, "data", "leads.jsonl")
 ANALYTICS = os.path.join(BASE, "data", "analytics.jsonl")
@@ -862,9 +864,7 @@ class Handler(BaseHTTPRequestHandler):
         sid = q.get("sid", [""])[0][:64]
         rec = {"ts": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                "page": page, "ref": ref, "sid": sid}
-        os.makedirs(os.path.dirname(ANALYTICS), exist_ok=True)
-        with open(ANALYTICS, "a") as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        analytics.append_analytics(rec, base=os.path.dirname(ANALYTICS))
         self.send_response(204)
         self.send_header("Content-Length", "0")
         self.send_header("Cache-Control", "no-store")
@@ -919,6 +919,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    analytics.retain()
     port = int(os.environ.get("PORT", "8090"))
     print(f"lead server on :{port} (v{VERSION})")
     HTTPServer(("0.0.0.0", port), Handler).serve_forever()
