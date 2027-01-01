@@ -116,7 +116,11 @@ PENDING_CAP = 100
 # saturation rationale no longer applied and the floor was blocking
 # research adds well before the hard cap. The floor still guards as an
 # AMBER backpressure signal just below the cap.
-PENDING_SUSPEND_FLOOR = 95
+# Raised again by Pino 2026-12-31 ("raise floor to publish more"): 95 -> 98,
+# the widest band that keeps floor + 1 < PENDING_CAP, so the cto_suspend
+# band stays a real, testable band (G26) instead of being swallowed by the
+# hard cap. The hard cap at 100 remains the binding queue-depth limit.
+PENDING_SUSPEND_FLOOR = 98
 FREE_FRIDAYS_REPORT_LIMIT = 20  # mirrors publish_calendar.py --free
 DEFAULT_STATE = os.path.join(REPO_ROOT, ".local", "inflow_gate_saturation.json")
 # t_ae7d83c3: AMBER(no_free_fridays) grace window. Once the consecutive
